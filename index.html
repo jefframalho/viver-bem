@@ -286,6 +286,27 @@ footer{padding:70px 0 40px}
   .kpis{grid-template-columns:1fr 1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* EQUIPAMENTOS */
+.eq{padding-top:90px}
+.eq-band{background:radial-gradient(900px 420px at 85% -10%,#2F7FE0 0%,transparent 60%),linear-gradient(160deg,#0B3577,#0A2A5E 60%,#071E45);border-radius:var(--r-xl);color:#fff;padding:3.4rem 3.2rem;position:relative;overflow:hidden}
+.eq-band h2{color:#fff;max-width:720px}
+.eq-band .eyebrow{color:var(--gold-2)}
+.eq-band .lead{color:rgba(255,255,255,.82)}
+.eq-band .btn{margin-top:1.4rem}
+.eq-cat{display:flex;align-items:center;gap:.9rem;margin:3.2rem 0 1.1rem;font-size:1.2rem;font-weight:800;color:var(--navy)}
+.eq-cat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(215,166,58,.18)}
+.eq-cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem}
+.eq-card{background:#fff;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(10,42,94,.4);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.eq-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.eq-img{position:relative;aspect-ratio:1/1;display:grid;place-items:center;padding:1.4rem;background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#EEF6FD 55%,#DCEBFA 100%)}
+.eq-img img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(10,42,94,.22))}
+.eq-body{padding:1.1rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.eq-body h3{font-size:1.02rem;color:var(--navy)}
+.eq-body p{font-size:.9rem;color:var(--muted)}
+.eq-body a{margin-top:auto;padding-top:.5rem;font-weight:800;font-size:.88rem;color:var(--royal)}
+.eq-body a:hover{color:var(--navy)}
+@media (max-width:720px){.eq-band{padding:2.4rem 1.6rem}}
 </style>
 </head>
 <body>
@@ -298,6 +319,7 @@ footer{padding:70px 0 40px}
     <ul class="menu">
       <li><a href="#servicos">Serviços</a></li>
       <li><a href="#tecnologia">Como cuidamos</a></li>
+      <li><a href="#equipamentos">Equipamentos</a></li>
       <li><a href="#operadoras">Operadoras</a></li>
       <li><a href="#trabalhe">Trabalhe conosco</a></li>
       <li><a href="#duvidas">Dúvidas</a></li>
@@ -309,7 +331,7 @@ footer{padding:70px 0 40px}
     </div>
   </div>
   <nav class="mobile" id="mobile">
-    <a href="#servicos">Serviços</a><a href="#tecnologia">Como cuidamos</a><a href="#operadoras">Operadoras</a>
+    <a href="#servicos">Serviços</a><a href="#tecnologia">Como cuidamos</a><a href="#equipamentos">Equipamentos</a><a href="#operadoras">Operadoras</a>
     <a href="#trabalhe">Trabalhe conosco</a><a href="#duvidas">Dúvidas</a><a href="public/index.html">Área da Família</a>
     <a href="public/index.html" class="btn btn-gold" style="justify-content:center;margin-top:.4rem">Entrar no sistema</a>
   </nav>
@@ -444,6 +466,50 @@ footer{padding:70px 0 40px}
       <div class="box rv"><div class="n">1</div><h3>Solicite a avaliação</h3><p>Conte sobre o paciente e a cidade. Fazemos uma avaliação prévia, sem compromisso.</p></div>
       <div class="box rv d1"><div class="n">2</div><h3>Plano de cuidados</h3><p>Conversamos com a família e definimos equipe, frequência e o melhor formato de plantão.</p></div>
       <div class="box rv d2"><div class="n">3</div><h3>Acompanhe de perto</h3><p>Pela Área da Família você vê chegadas, saídas e a evolução de cada plantão.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPAMENTOS PARA ALUGUEL -->
+<section class="eq" id="equipamentos">
+  <div class="wrap">
+    <div class="eq-band rv">
+      <span class="eyebrow">Aluguel de equipamentos</span>
+      <h2>Equipamentos para o cuidado em casa</h2>
+      <p class="lead">Camas, mobilidade, oxigenoterapia, infusão e monitoramento para a sua casa. Consulte a disponibilidade e as condições de aluguel.</p>
+      <a class="btn btn-gold" href="#contato">Consultar disponibilidade</a>
+    </div>
+
+    <h3 class="eq-cat rv">Mobilidade e conforto</h3>
+    <div class="eq-grid">
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/01-cama-hospitalar-eletrica.webp" alt="Cama hospitalar elétrica" loading="lazy"></div><div class="eq-body"><h3>Cama hospitalar elétrica</h3><p>Ajustes elétricos da cabeceira e dos pés para conforto e posicionamento.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/09-cama-hospitalar-manual.webp" alt="Cama hospitalar manual" loading="lazy"></div><div class="eq-body"><h3>Cama hospitalar manual</h3><p>Ajustes manuais, opção prática para o uso em casa.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d2"><div class="eq-img"><img src="img/equipamentos/02-colchao-hospitalar.webp" alt="Colchão hospitalar" loading="lazy"></div><div class="eq-body"><h3>Colchão hospitalar</h3><p>Superfície de apoio para o conforto do paciente acamado.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/04-cadeira-de-rodas.webp" alt="Cadeira de rodas" loading="lazy"></div><div class="eq-body"><h3>Cadeira de rodas</h3><p>Locomoção dentro e fora de casa, com segurança.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/05-cadeira-de-banho.webp" alt="Cadeira de banho" loading="lazy"></div><div class="eq-body"><h3>Cadeira de banho</h3><p>Mais segurança e conforto na higiene do paciente.</p><a href="#contato">Consultar aluguel →</a></div></article>
+    </div>
+
+    <h3 class="eq-cat rv">Oxigenoterapia e vias aéreas</h3>
+    <div class="eq-grid">
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/07-concentrador-de-oxigenio.webp" alt="Concentrador de oxigênio" loading="lazy"></div><div class="eq-body"><h3>Concentrador de oxigênio</h3><p>Oxigênio gerado a partir do ar ambiente, para uso contínuo em casa.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/10-cilindro-de-oxigenio.webp" alt="Cilindro de oxigênio" loading="lazy"></div><div class="eq-body"><h3>Cilindro de oxigênio</h3><p>Reserva de oxigênio para deslocamentos e apoio ao concentrador.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d2"><div class="eq-img"><img src="img/equipamentos/06-aspirador-de-secrecoes.webp" alt="Aspirador de secreções" loading="lazy"></div><div class="eq-body"><h3>Aspirador de secreções</h3><p>Remoção de secreções das vias aéreas.</p><a href="#contato">Consultar aluguel →</a></div></article>
+    </div>
+
+    <h3 class="eq-cat rv">Infusão e nutrição</h3>
+    <div class="eq-grid">
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/08-bomba-de-infusao.webp" alt="Bomba de infusão" loading="lazy"></div><div class="eq-body"><h3>Bomba de infusão</h3><p>Infusão controlada de medicamentos e soluções.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/11-bomba-de-dieta-enteral.webp" alt="Bomba de dieta enteral" loading="lazy"></div><div class="eq-body"><h3>Bomba de dieta enteral</h3><p>Administração de dieta por sonda, em horário programado.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d2"><div class="eq-img"><img src="img/equipamentos/03-suporte-de-soro.webp" alt="Suporte de soro" loading="lazy"></div><div class="eq-body"><h3>Suporte de soro</h3><p>Suporte para soroterapia no leito.</p><a href="#contato">Consultar aluguel →</a></div></article>
+    </div>
+
+    <h3 class="eq-cat rv">Monitoramento e sinais vitais</h3>
+    <div class="eq-grid">
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/13-monitor-multiparametrico.webp" alt="Monitor multiparamétrico" loading="lazy"></div><div class="eq-body"><h3>Monitor multiparamétrico</h3><p>Acompanhamento contínuo de sinais vitais.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/12-oximetro-de-pulso.webp" alt="Oxímetro de pulso" loading="lazy"></div><div class="eq-body"><h3>Oxímetro de pulso</h3><p>Medição da saturação de oxigênio e da frequência cardíaca.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d2"><div class="eq-img"><img src="img/equipamentos/14-esfigmomanometro.webp" alt="Esfigmomanômetro" loading="lazy"></div><div class="eq-body"><h3>Esfigmomanômetro</h3><p>Aferição da pressão arterial.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv"><div class="eq-img"><img src="img/equipamentos/15-termometro-digital.webp" alt="Termômetro digital" loading="lazy"></div><div class="eq-body"><h3>Termômetro digital</h3><p>Aferição rápida da temperatura.</p><a href="#contato">Consultar aluguel →</a></div></article>
+      <article class="eq-card rv d1"><div class="eq-img"><img src="img/equipamentos/16-glicosimetro.webp" alt="Glicosímetro" loading="lazy"></div><div class="eq-body"><h3>Glicosímetro</h3><p>Controle da glicemia capilar em casa.</p><a href="#contato">Consultar aluguel →</a></div></article>
     </div>
   </div>
 </section>
