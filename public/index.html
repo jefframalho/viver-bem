@@ -1094,7 +1094,7 @@ function saveSession(){ try{ S ? sessionStorage.setItem(SS_KEY,JSON.stringify(S)
 async function login(email, senha){
   const cred = await Store.auth.signInWithEmailAndPassword(email, senha);
   const u = await Store.fetchOne("usuarios", cred.user.uid);
-  if(!u){ const id=cred.user.uid; await Store.auth.signOut(); throw new Error("Este usuário ainda não tem acesso liberado. Peça à administração. Código do usuário (UID): "+id); }
+  if(!u){ const id=cred.user.uid; await Store.auth.signOut(); throw new Error("Este usuário ainda não tem acesso liberado. Peça à administração."); }
   if(portalProfissional && (u.role!=="prof" || !u.profId)){
     await Store.auth.signOut();
     throw new Error("Use uma conta de profissional de saúde liberada pela administração.");
@@ -1419,10 +1419,10 @@ function publicAccount(){
   if(Store.mode === "demo") return "";
   const u=Store.auth?.currentUser;
   if(u?.emailVerified) return "";
-  if(u) return `<section class="card"><h1>Confirme seu e-mail</h1><p>Enviamos uma confirmação para ${esc(u.email)}. Abra o link recebido e volte aqui.</p><p class="small">Código da conta (UID), para vincular um cadastro antigo: <b>${esc(u.uid)}</b>. A administração deve conferir sua identidade antes de liberar o acesso.</p><div class="actions"><button class="btn btn-primary" data-act="publicReload">Já confirmei</button><button class="btn btn-line" data-act="publicVerify">Reenviar confirmação</button><button class="btn btn-line" data-act="publicLogout">Trocar conta</button></div></section>`;
+  if(u) return `<section class="card"><h1>Confirme seu e-mail</h1><p>Enviamos uma confirmação para ${esc(u.email)}. Abra o link recebido e volte aqui.</p><p class="small">A administração deve conferir sua identidade antes de liberar o acesso.</p><div class="actions"><button class="btn btn-primary" data-act="publicReload">Já confirmei</button><button class="btn btn-line" data-act="publicVerify">Reenviar confirmação</button><button class="btn btn-line" data-act="publicLogout">Trocar conta</button></div></section>`;
   return `<form id="fPublicAuth" class="card"><h1>Acesso seguro</h1><p>Entre ou crie sua conta para enviar documentos, acompanhar sua candidatura e assinar contratos.</p><label class="f">E-mail<input id="publicEmail" type="email" required autocomplete="email"></label><label class="f">Senha<input id="publicPassword" type="password" minlength="6" required autocomplete="current-password"></label><p class="err" hidden></p><div class="actions"><button class="btn btn-primary" type="submit">Entrar</button><button class="btn btn-line" type="submit" value="create">Criar conta</button><button class="btn btn-line" type="button" data-act="publicReset">Esqueci minha senha</button></div></form>`;
 }
-function accountInfo(){ const u=Store.auth?.currentUser; return u ? `<p class="note">Conta: ${esc(u.email)} · UID: <b>${esc(u.uid)}</b> <button class="btn btn-sm btn-line" data-act="publicLogout">Trocar conta</button></p>` : ""; }
+function accountInfo(){ const u=Store.auth?.currentUser; return u ? `<p class="note">Conta: ${esc(u.email)} <button class="btn btn-sm btn-line" data-act="publicLogout">Trocar conta</button></p>` : ""; }
 function bindPublicAuth(){
   const f=$("#fPublicAuth"); if(!f) return;
   f.onsubmit=async e=>{ e.preventDefault(); const email=$("#publicEmail").value.trim(), password=$("#publicPassword").value;
@@ -1449,7 +1449,7 @@ async function render(){
   if(!portalProfissional && PUBLIC[r]){
     if(["trabalhe","acompanhar","assinar"].includes(r) && !publicVerified()) { root.innerHTML=pubShell(publicAccount()); bindPublicAuth(); return; }
     try { root.innerHTML = pubShell(accountInfo()+await PUBLIC[r](id)); bindPublic(r,id); }
-    catch(e){ acomp=null; window._ct=null; root.innerHTML=pubShell(accountInfo()+`<section class="card"><h1>Acesso não autorizado</h1><p>Este cadastro ou contrato não está vinculado à sua conta. Informe seu UID à administração, que deverá conferir sua identidade e liberar o acesso.</p></section>`); }
+    catch(e){ acomp=null; window._ct=null; root.innerHTML=pubShell(accountInfo()+`<section class="card"><h1>Acesso não autorizado</h1><p>Este cadastro ou contrato não está vinculado à sua conta. Informe seu e-mail à administração, que deverá conferir sua identidade e liberar o acesso.</p></section>`); }
     return;
   }
   if(!S || (portalProfissional && (S.role!=="prof" || !S.profId))){ root.innerHTML = pgLogin(); bindLogin(); return; }
