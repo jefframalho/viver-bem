@@ -1408,7 +1408,7 @@ const ADMIN_NAV = [
   ["auditoria","Auditoria"],
   ["grp","Configurações","config",[["config","Dados e valores"],["config-formularios","Formulários personalizados"],["config-assinaturas","Assinaturas de pacientes"],["config-compartilhamento","Compartilhamento de registros"]]]
 ];
-const PROF_NAV = [["meus","Início"],["pacientes","Meus pacientes"],["minhaagenda","Minha agenda"],["rotas","Minhas rotas"],["disponiveis","Plantões disponíveis"],["teleprof","Teleconsultas"],["mensagens","Mensagens"],["pagamentos","Meus pagamentos"],["perfil","Meus dados"]];
+const PROF_NAV = [["meus","Início"],["minhaagenda","Minha agenda"],["pacientes","Meus pacientes"],["rotas","Minhas rotas"],["disponiveis","Plantões disponíveis"],["teleprof","Teleconsultas"],["mensagens","Mensagens"],["pagamentos","Meus pagamentos"],["perfil","Meus dados"]];
 function route(){ const h=decodeURIComponent(location.hash.slice(1)); const m=h.match(/^([a-z]+)(?:-(.+))?$/); return m?{r:m[1],id:m[2]||null}:{r:"",id:null}; }
 function clearUserState(){
   S=null; saveSession(); acomp=null; window._ct=null;
@@ -3987,7 +3987,7 @@ function pgMeus(){
         ${pac.id?`<a class="btn btn-line" href="#paciente-${pac.id}">Ficha do paciente</a>`:""}
         ${pac.telResp?`<a class="btn btn-line" target="_blank" rel="noopener" href="${wa(pac.telResp,`Olá! Aqui é ${first(S.nome)}, da Viver Bem.`)}">${ICON.wa}Responsável</a>`:""}</div></section>`; }
   const atalhos=[["#pacientes",ICON.pacientes,"Meus pacientes",meusPacs().length+" paciente(s)"],["#disponiveis",ICON.escala,"Plantões disponíveis",livres.length?livres.length+" aberto(s)":"nenhum agora"],["#rotas",ICON.rotas,"Minhas rotas",Store.all("rotas").filter(r=>r.profId===S.profId).length+" rota(s)"],["#mensagens",ICON.mensagens,"Mensagens",naoLidas?naoLidas+" não lida(s)":"falar com a central"]];
-  return `<section class="welcome"><div><span class="eyebrow-pill">${esc(pro.funcao||"Profissional")}</span><h1>Olá, ${esc(first(S.nome))}</h1><p class="data-dia">${fmtDayW(t)}</p></div>
+  return `<a class="btn btn-primary btn-block" href="#minhaagenda" style="font-size:var(--fs-lg);min-height:56px;margin-bottom:12px">Ver minha agenda de plantões</a>`+`<section class="welcome"><div><span class="eyebrow-pill">${esc(pro.funcao||"Profissional")}</span><h1>Olá, ${esc(first(S.nome))}</h1><p class="data-dia">${fmtDayW(t)}</p></div>
     <div class="actions">${cfg.whatsapp?`<a class="btn btn-ghost-light" target="_blank" rel="noopener" href="${wa(cfg.whatsapp,`Olá! Aqui é ${S.nome}.`)}">${ICON.wa}Central Viver Bem</a>`:""}</div></section>
   ${card}
   ${avisos.length?`<section class="card"><div class="card-h"><h2>Avisos da administração</h2></div>${avisos.slice(0,3).map(a=>`<div class="aviso"><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><small class="muted">${esc(a.por||"Administração")} · ${fmtDT(a.em)}</small></div>`).join("")}</section>`:""}
