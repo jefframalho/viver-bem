@@ -833,6 +833,21 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .vb2 .login-form form{padding:24px 18px;border-radius:20px}
 }
 @media (prefers-reduced-motion:reduce){.vb2 *,.vb-loader *{animation:none!important}.vb2 .login-art,.vb2 .login-form{animation:none!important}}
+
+/* =================== TEMA DE NATAL (login) ===================
+   Para desligar: troque SEASONAL_NATAL para false no pgLogin. */
+.vb2.natal{--gold:#f4c95d;--red:#c8102e;--pine:#0f5132}
+.vb2.natal .vb-bg .g1{background:radial-gradient(closest-side,rgba(200,16,46,.35),transparent)!important}
+.vb2.natal .vb-bg .g2{background:radial-gradient(closest-side,rgba(15,81,50,.45),transparent)!important}
+.vb2.natal::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(2px 2px at 10% 20%,#fff 60%,transparent),radial-gradient(2px 2px at 30% 70%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff 60%,transparent),radial-gradient(2.5px 2.5px at 75% 55%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 90% 85%,#fff 60%,transparent),radial-gradient(2px 2px at 45% 90%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 20% 45%,#fff 60%,transparent),radial-gradient(2px 2px at 65% 35%,#fff 60%,transparent);
+  background-size:260px 260px;opacity:.7;animation:vbNeve 18s linear infinite}
+.vb2.natal>*{position:relative;z-index:1}
+@keyframes vbNeve{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 260px,0 260px,0 260px,0 260px,0 260px,0 260px,0 260px,0 260px}}
+.vb2.natal .login-form{border-top:3px solid var(--red)}
+.vb2.natal .btn-primary,.vb2.natal button[type=submit]{box-shadow:0 0 0 2px rgba(200,16,46,.25),0 10px 30px rgba(200,16,46,.2)}
+.vb2.natal .login-form h1::after{content:" 🎄";}
+@media (prefers-reduced-motion:reduce){.vb2.natal::before{animation:none}}
 </style>
 
 <style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -1521,9 +1536,10 @@ function botaoInstalar(classes){
 }
 
 /* =================== LOGIN =================== */
+const SEASONAL_NATAL = true; // false = visual normal
 function pgLogin(){
   const demo = Store.mode==="demo";
-  return `<div class="login vb2">
+  return `<div class="login vb2${SEASONAL_NATAL?" natal":""}">
     <div class="vb-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i><i class="floor"></i></div>
     <section class="login-art">
       <div class="orb" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
