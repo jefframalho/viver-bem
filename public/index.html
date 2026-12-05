@@ -1533,6 +1533,11 @@ function botaoInstalar(classes){
   return appInstalado() ? "" : `<button type="button" class="btn ${classes}" data-act="instalarApp">Instalar app no celular</button>`;
 }
 
+/* Ficha da profissional a partir de um candidato. ID fixo (pro-<candidato>) evita duplicar ao aprovar e ao adicionar à equipe. */
+function fichaDoCandidato(c){
+  return {id:"pro-"+c.id,candId:c.id,nome:c.nome,cpf:c.cpf,funcao:c.funcao,registro:c.registro,tel:c.tel,email:c.email,cep:c.cep,rua:c.rua,numero:c.numero,complemento:c.complemento,bairro:c.bairro,cidade:c.cidade,uf:c.uf,referencia:c.referencia,endereco:montaEnd(c),areas:c.areas,disp:c.disp,status:"ativo"};
+}
+
 /* =================== LOGIN =================== */
 const SEASONAL_NATAL = true; // false = visual normal
 function pgLogin(){
@@ -3025,6 +3030,7 @@ const ACT = {
   async candSt(id,b){ const c=Store.get("candidatos",id); c.notas=$("#candNotas")?.value||c.notas; c.status=b.dataset.v; (c.hist=c.hist||[]).push({s:c.status,em:new Date().toISOString()});
     if(c.status==="aprovado"){ const falta=DOCS.filter(([k])=>!(c.docsOk||{})[k]); if(falta.length){ c.status=c.hist.pop()&&c.hist[c.hist.length-1].s; return toast("Confira todos os documentos antes de aprovar. Falta: "+falta.map(x=>x[1]).join(", ")); } }
     if(c.status==="aprovado"&&!c.contratoId){ const ct=makeContrato("autonomo",{refId:c.id,nome:c.nome,cpf:c.cpf,funcao:c.funcao,registro:c.registro,cidade:c.cidade,endereco:endCompleto(c)}); await Store.put("contratos",ct); c.contratoId=ct.id; }
+    if(c.status==="aprovado"&&!Store.get("profissionais","pro-"+c.id)) await Store.put("profissionais",fichaDoCandidato(c));
     await Store.put("candidatos",c); toast(CAND_NAME[c.status]); render(); },
   async verDocs(id){ const c=Store.get("candidatos",id);
     const b=modal("Documentos · "+c.nome, `<p class="muted">Carregando...</p>`,{wide:1,nofocus:1});
@@ -3048,8 +3054,9 @@ const ACT = {
       acompDocs={data:{},meta:{}}; toast("Documentos enviados"); render(); }
     catch(e){ b.disabled=false; showErr(f,"Não foi possível enviar agora. Tente de novo."); } },
   async candNotas(id){ const c=Store.get("candidatos",id); c.notas=$("#candNotas").value; await Store.put("candidatos",c); toast("Anotações salvas"); },
-  async ativarPro(id){ const c=Store.get("candidatos",id); const p={id:uid("pro"),candId:c.id,nome:c.nome,cpf:c.cpf,funcao:c.funcao,registro:c.registro,tel:c.tel,email:c.email,cep:c.cep,rua:c.rua,numero:c.numero,complemento:c.complemento,bairro:c.bairro,cidade:c.cidade,uf:c.uf,referencia:c.referencia,endereco:montaEnd(c),areas:c.areas,disp:c.disp,status:"ativo"};
-    await Store.put("profissionais",p); toast("Adicionado à equipe"); location.hash="profissional-"+p.id; },
+  async ativarPro(id){ const c=Store.get("candidatos",id); const p=fichaDoCandidato(c); await Store.put("profissionais",p);
+    if(c.ownerUid) await Store.put("usuarios",{id:c.ownerUid,role:"prof",profId:p.id,nome:c.nome,email:c.email});
+    toast("Adicionado à equipe"); location.hash="profissional-"+p.id; },
   verContrato(id){ verContrato(id); },
   async verCv(id){ const d=await Store.fetchOne("curriculos",id); if(!d) return toast("Currículo não encontrado");
     const blob=await (await fetch(d.data)).blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.target="_blank"; a.rel="noopener"; a.download=d.nome; document.body.appendChild(a); a.click(); a.remove(); },
