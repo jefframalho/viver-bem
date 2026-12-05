@@ -1917,7 +1917,7 @@ function pgCandidato(id){
   return `<div class="pagehead"><div><p class="small"><a href="#recrutamento">Recrutamento</a></p><h1>${esc(c.nome)}${ex(c)}</h1><p class="sub">${esc(c.funcao)} · protocolo ${esc(c.id)}</p></div>
     <div class="actions"><button class="btn btn-line" data-act="bindAccount" data-id="${c.id}" data-v="candidatos">Vincular conta</button>${next?`<button class="btn btn-primary" data-act="candSt" data-id="${c.id}" data-v="${next[0]}">${next[1]}</button>`:""}
     ${["recebido","analise","entrevista"].includes(c.status)?`<button class="btn btn-line" data-act="candSt" data-id="${c.id}" data-v="reprovado">Não selecionar</button>`:""}
-    ${s==="contrato"&&!jaPro?`<button class="btn btn-copper" data-act="ativarPro" data-id="${c.id}">Adicionar à equipe</button>`:""}
+    ${!jaPro?`<button class="btn btn-copper" data-act="ativarPro" data-id="${c.id}">Salvar profissional</button>`:""}
     <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(c.tel,`Olá, ${first(c.nome)}! Aqui é da Viver Bem Atendimento Domiciliar, sobre sua candidatura ${c.id}.`)}">${ICON.wa}WhatsApp</a></div></div>
   ${docsCard(c)}
   ${jaPro?`<p class="note">Já faz parte da equipe. <a href="#profissional-${jaPro.id}">Abrir cadastro do profissional</a></p>`:""}
