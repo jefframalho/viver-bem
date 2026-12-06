@@ -1780,18 +1780,27 @@ const PL_SPEC = () => {
     {k:"valorCobrado",l:"Valor cobrado (R$)",t:"number",step:"0.01",h:"Do paciente ou operadora"},{k:"valorPago",l:"Valor ao profissional (R$)",t:"number",step:"0.01"}
   ];
 };
+/* 12x36: um dia sim, um dia não, a partir da data inicial, pelo número de meses escolhido */
+function ymdLocal(dt){ return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
+function datas12(inicio, meses){
+  const fim=new Date(inicio+"T12:00"); fim.setMonth(fim.getMonth()+meses); const limite=ymdLocal(fim);
+  const out=[]; for(let i=0;;i++){ const d=addDays(inicio,2*i); if(d>=limite) break; out.push(d); } return out;
+}
 function formPlantao(pre={}, id){
   const p = id ? Store.get("plantoes",id) : {data:today(),inicio:"07:00",mod:"12",horas:1,...pre};
   if(!id){ const tb=Store.cfg().tabela?.[p.mod]; if(tb && p.valorCobrado==null){ p.valorCobrado=tb.cobra; p.valorPago=tb.paga; } }
   const spec=PL_SPEC();
-  const rep = id?"":`<label class="f">Repetir <small>Cria o mesmo plantão nos dias seguintes</small><select id="f_rep"><option value="1">Só este dia</option><option value="7">7 dias seguidos</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="dias">Dias da semana escolhidos (4 semanas)</option></select></label>
+  const rep = id?"":`<label class="f">Repetir <small>Cria o mesmo plantão nos dias seguintes</small><select id="f_rep"><option value="1">Só este dia</option><option value="7">7 dias seguidos</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="dias">Dias da semana escolhidos (4 semanas)</option><option value="12x36">12x36: um dia sim, um dia não</option></select></label>
+    <div id="rep12" class="checks" hidden><label>Período <select id="f_per"><option value="1">1 mês</option><option value="3" selected>3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label></div>
     <div id="repDias" class="checks" hidden>${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map((d,i)=>`<label><input type="checkbox" name="rep_dia" value="${i}">${d}</label>`).join("")}</div>`;
   const b=modal(id?"Editar plantão":"Novo plantão", fields(spec,p)+rep+`<p class="note small" id="plConf" hidden></p><div class="actions"><button class="btn btn-primary" data-act="savePlantao" data-id="${id||""}">Salvar</button></div>`,{wide:1});
   const mod=$("#f_mod",b), hr=$("#f_horas",b);
   const sync=()=>{ hr.closest("label").style.display = mod.value==="hora"?"":"none"; };
   const price=()=>{ const tb=Store.cfg().tabela?.[mod.value]; if(!tb) return; const h=mod.value==="hora"?(+hr.value||1):1; $("#f_valorCobrado",b).value=(tb.cobra*h).toFixed(2); $("#f_valorPago",b).value=(tb.paga*h).toFixed(2); };
   mod.onchange=()=>{sync();price();}; hr.oninput=price; sync();
-  const r=$("#f_rep",b); if(r) r.onchange=()=>{$("#repDias",b).hidden=r.value!=="dias";};
+  const r=$("#f_rep",b), per=$("#f_per",b), prev=()=>{ const ds=datas12(p.data||today(), +per.value); const pl=$("#plConf",b); pl.hidden=false; pl.textContent=`${ds.length} plantões de ${p.horas||12}h · ${ds.length*(+p.horas||12)}h no total (${fmtDay(ds[0])} a ${fmtDay(ds[ds.length-1])})`; };
+  if(r) r.onchange=()=>{ $("#repDias",b).hidden=r.value!=="dias"; $("#rep12",b).hidden=r.value!=="12x36"; if(r.value==="12x36") prev(); else $("#plConf",b).hidden=true; };
+  per.onchange=prev;
 }
 function plantaoView(id){
   const p=Store.get("plantoes",id); if(!p) return;
@@ -2849,6 +2858,7 @@ const ACT = {
     if(id){ const p={...Store.get("plantoes",id),...v}; const c=conflito(p); if(c&&b.dataset.force!=="1"){ b.dataset.force="1"; return showErr(b,`${proName(p.profId)} já tem plantão em ${pacName(c.pacId)} nesse horário (${fmtDay(c.data)}, ${c.inicio}–${fim(c)}). Clique em Salvar de novo para manter assim.`); } await Store.put("plantoes",p); closeModal(); toast("Plantão atualizado"); return render(); }
     let dates=[v.data]; const rep=$("#f_rep",b).value;
     if(rep==="dias"){ const ds=$$('input[name="rep_dia"]:checked',b).map(i=>+i.value); if(!ds.length) return showErr(b,"Escolha os dias da semana."); dates=[...Array(28)].map((_,i)=>addDays(v.data,i)).filter(d=>ds.includes(new Date(d+"T12:00").getDay())); }
+    else if(rep==="12x36"){ dates=datas12(v.data,+$("#f_per",b).value); }
     else dates=[...Array(+rep)].map((_,i)=>addDays(v.data,i));
     const novos=dates.map(d=>({id:uid("pl"),...v,data:d,status:"agendado",recebido:false,pago:false,evolucao:null}));
     const conf=novos.map(conflito).filter(Boolean);
