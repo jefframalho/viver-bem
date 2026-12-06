@@ -2165,7 +2165,7 @@ function docsCard(c){
 function pgCandidato(id){
   const c=Store.get("candidatos",id); if(!c) return `<p class="empty">Candidato não encontrado. <a href="#recrutamento">Voltar</a></p>`;
   const s=candStatus(c), ct=candContrato(c), idx=CAND_ST.findIndex(x=>x[0]===s);
-  const next={recebido:["analise","Iniciar análise"],analise:["entrevista","Chamar para entrevista"],entrevista:["aprovado","Aprovar e gerar contrato"]}[c.status];
+  const next={recebido:["analise","Iniciar análise"],analise:["entrevista","Chamar para entrevista"],entrevista:["aprovado","Contratar"]}[c.status];
   const jaPro = Store.all("profissionais").find(p=>p.candId===c.id);
   return `<div class="pagehead"><div><p class="small"><a href="#recrutamento">Recrutamento</a></p><h1>${esc(c.nome)}${ex(c)}</h1><p class="sub">${esc(c.funcao)} · protocolo ${esc(c.id)}</p></div>
     <div class="actions"><button class="btn btn-line" data-act="bindAccount" data-id="${c.id}" data-v="candidatos">Vincular conta</button>${next?`<button class="btn btn-primary" data-act="candSt" data-id="${c.id}" data-v="${next[0]}">${next[1]}</button>`:""}
@@ -3277,6 +3277,7 @@ const ACT = {
     if(c.status==="aprovado"){ const falta=DOCS.filter(([k])=>!(c.docsOk||{})[k]); if(falta.length){ c.status=c.hist.pop()&&c.hist[c.hist.length-1].s; return toast("Confira todos os documentos antes de aprovar. Falta: "+falta.map(x=>x[1]).join(", ")); } }
     if(c.status==="aprovado"&&!c.contratoId){ const ct=makeContrato("autonomo",{refId:c.id,nome:c.nome,cpf:c.cpf,funcao:c.funcao,registro:c.registro,cidade:c.cidade,endereco:endCompleto(c)}); await Store.put("contratos",ct); c.contratoId=ct.id; }
     if(c.status==="aprovado"&&!Store.get("profissionais","pro-"+c.id)) await Store.put("profissionais",fichaDoCandidato(c));
+    if(c.status==="aprovado"&&c.ownerUid) await Store.put("usuarios",{id:c.ownerUid,role:"prof",profId:"pro-"+c.id,nome:c.nome,email:c.email});
     await Store.put("candidatos",c); toast(CAND_NAME[c.status]); render(); },
   async verDocs(id){ const c=Store.get("candidatos",id);
     const b=modal("Documentos · "+c.nome, `<p class="muted">Carregando...</p>`,{wide:1,nofocus:1});
