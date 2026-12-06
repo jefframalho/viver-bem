@@ -895,17 +895,26 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 }
 .natal-enfeite{
   position:absolute;left:50%;bottom:12px;translate:-50% 0;
-  width:206px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  width:206px;aspect-ratio:1;border-radius:50%;padding:0;border:0;
+  background:transparent;cursor:pointer;
+}
+.natal-casca{
+  position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(circle at 32% 17%,#f4a098 0%,#bb3544 25%,#862337 55%,#451124 85%);
   border:1px solid #d9a071;
   box-shadow:0 20px 40px -16px #020811,0 0 60px -15px #973149,inset 0 2px 4px #ffd3a2;
   transform-origin:50% -17%;
 }
-.natal-enfeite::before{
+.natal-enfeite[aria-pressed="true"] .natal-casca{
+  border-color:#ffe5a8;
+  box-shadow:0 20px 40px -16px #020811,0 0 36px 4px rgba(244,189,103,.55),inset 0 2px 5px #ffe8be;
+}
+.natal-enfeite:focus-visible,.natal-movimento:focus-visible{outline:2px solid #ffe4a0;outline-offset:5px}
+.natal-casca::before{
   content:"";position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;
   width:20px;height:24px;border:1px solid #d1a965;border-radius:50%;
 }
-.natal-enfeite::after{
+.natal-casca::after{
   content:"";position:absolute;bottom:calc(100% - 3px);left:50%;translate:-50% 0;
   width:47px;height:22px;border:1px solid #bb8a47;border-radius:7px 7px 4px 4px;
   background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(86,55,13,.24) 5px 6px),
@@ -919,36 +928,64 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 }
 .natal-marca img{width:85%;height:auto}
 .natal-estrela{
-  position:absolute;left:var(--x);top:var(--y);width:var(--tam);aspect-ratio:1;
+  position:absolute;left:var(--x);top:var(--y);width:var(--tam);aspect-ratio:1;pointer-events:none;
   background:#ffe4a0;
   clip-path:polygon(50% 0,58% 36%,72% 28%,64% 42%,100% 50%,64% 58%,72% 72%,58% 64%,50% 100%,42% 64%,28% 72%,36% 58%,0 50%,36% 42%,28% 28%,42% 36%);
 }
+.natal-estrela-extra{opacity:0}
+.natal-enfeite[aria-pressed="true"] ~ .natal-estrela-extra{opacity:1}
 .natal .natal-saudacao{
   display:block;margin-bottom:12px;color:#f6d992;
   font-size:clamp(1.2rem,2.4vw,1.6rem);font-weight:600;letter-spacing:.02em;
 }
+.natal-dica{display:block;margin-bottom:8px;color:#b9cbe1;font-size:var(--fs-xs)}
+.natal-movimento{
+  display:none;margin:12px auto 0;min-height:36px;padding:4px 10px;
+  border:0;border-radius:8px;background:transparent;color:#b9cbe1;
+  font:inherit;font-size:var(--fs-xs);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.natal-movimento:hover{color:#ffe4a0}
 .natal .login-art h1{max-width:25ch;text-wrap:balance}
 .natal .login-art h1 em{white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.natal-enfeite:hover .natal-casca{border-color:#ffe5a8}}
 @media (prefers-reduced-motion:no-preference){
-  .natal-neve{animation:natalNeve 4.6s ease-out both}
-  .natal-enfeite{animation:natalEnfeite 2.2s ease-in-out both}
-  .natal-luzes span{animation:natalLuz 1.9s var(--atraso,0s) ease-in-out both}
+  .natal-movimento{display:block}
+  .natal:not([data-natal-pausado]) .natal-neve{animation:natalNeve 10s linear infinite}
+  .natal:not([data-natal-pausado]) .natal-casca{
+    animation:natalEnfeite 5s ease-in-out infinite;
+    rotate:var(--natal-inclinacao,0deg);transition:rotate .2s ease-out,box-shadow .25s ease-out;
+  }
+  .natal:not([data-natal-pausado]) .natal-luzes span{animation:natalLuz 2.8s var(--atraso,0s) ease-in-out infinite alternate}
+  .natal:not([data-natal-pausado]) .natal-enfeite[aria-pressed="true"] ~ .natal-estrela-extra{
+    animation:natalEstrela .7s var(--atraso,0s) cubic-bezier(.2,.85,.35,1.2) both;
+  }
 }
-@keyframes natalNeve{from{background-position:0 -28px;opacity:.15}to{background-position:4px 0;opacity:.58}}
-@keyframes natalEnfeite{0%{transform:rotate(-7deg)}45%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}100%{transform:none}}
-@keyframes natalLuz{0%{opacity:.4}55%{opacity:1}75%{opacity:.7}100%{opacity:1}}
+@keyframes natalNeve{to{background-position:147px 118px}}
+@keyframes natalEnfeite{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes natalLuz{from{opacity:.57}to{opacity:1}}
+@keyframes natalEstrela{
+  from{opacity:0;transform:translate(var(--de-x),var(--de-y)) rotate(-75deg) scale(.25)}
+  to{opacity:1;transform:none}
+}
 @media (max-width:760px){
   .login.vb2.natal{grid-template-columns:minmax(0,460px);padding:8px 16px 46px}
   .natal .login-art{padding:0 0 4px;gap:4px}
   .natal-cena{width:min(100%,270px);height:157px}
   .natal-luzes{transform:scaleY(.65);transform-origin:top}
   .natal-enfeite{width:108px;bottom:5px}
-  .natal-enfeite::before{width:12px;height:14px;bottom:calc(100% + 7px)}
-  .natal-enfeite::after{width:26px;height:14px}
+  .natal-casca::before{width:12px;height:14px;bottom:calc(100% + 7px)}
+  .natal-casca::after{width:26px;height:14px}
   .natal .natal-saudacao{margin-bottom:3px;font-size:1.04rem}
+  .natal-movimento{margin-top:3px;min-height:32px}
   .natal .login-art h1{max-width:24ch;font-size:1.04rem}
   .natal .login-form{padding-bottom:10px}
   .natal .login-form form{gap:12px}
+}
+@media (max-width:360px){
+  .natal-cena{height:118px}
+  .natal-enfeite{width:84px}
+  .natal-luzes{transform:scaleY(.52)}
+  .natal .login-form form{padding-block:16px;gap:10px}
 }
 </style>
 
@@ -1569,7 +1606,12 @@ async function render(){
     catch(e){ acomp=null; window._ct=null; root.innerHTML=pubShell(accountInfo()+`<section class="card"><h1>Acesso não autorizado</h1><p>Este cadastro ou contrato não está vinculado à sua conta. Informe seu e-mail à administração, que deverá conferir sua identidade e liberar o acesso.</p></section>`); }
     return;
   }
-  if(!S || (portalProfissional && (S.role!=="prof" || !S.profId))){ root.innerHTML = pgLogin(); bindLogin(); return; }
+  if(!S || (portalProfissional && (S.role!=="prof" || !S.profId))){
+    root.innerHTML = pgLogin();
+    bindLogin();
+    bindNatal(root);
+    return;
+  }
   if(S.role==="paciente" && !Store.get("pacientes",S.pacId)){
     root.innerHTML = appShell("inicio", `<section class="card"><h1>Vínculo com o paciente indisponível</h1><p>Peça à administração da Viver Bem para conferir o paciente associado a esta conta. Depois, saia e entre novamente para carregar a agenda e os avisos.</p></section>`);
     return;
@@ -1644,27 +1686,38 @@ function fichaDoCandidato(c){
 
 /* =================== LOGIN =================== */
 const SEASONAL_NATAL = true; // false = visual normal
+let natalPausado = false;
 function pgLogin(){
   const demo = Store.mode==="demo";
-  return `<div class="login vb2${SEASONAL_NATAL?" natal":""}">
+  return `<div class="login vb2${SEASONAL_NATAL?" natal":""}"${SEASONAL_NATAL&&natalPausado?" data-natal-pausado":""}>
     <div class="vb-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i><i class="floor"></i></div>
     <section class="login-art">
-      ${SEASONAL_NATAL?`<div class="natal-cena" aria-hidden="true">
-        <div class="natal-neve"></div>
-        <div class="natal-luzes">
+      ${SEASONAL_NATAL?`<div class="natal-cena">
+        <div class="natal-neve" aria-hidden="true"></div>
+        <div class="natal-luzes" aria-hidden="true">
           <span style="--x:6%;--y:31px;--giro:29deg"></span><span style="--x:15%;--y:53px;--giro:17deg;--atraso:.2s"></span>
           <span style="--x:26%;--y:71px;--giro:10deg;--atraso:.4s"></span><span style="--x:38%;--y:81px;--giro:5deg;--atraso:.6s"></span>
           <span style="--x:61%;--y:81px;--giro:-5deg;--atraso:.6s"></span><span style="--x:73%;--y:71px;--giro:-10deg;--atraso:.4s"></span>
           <span style="--x:84%;--y:53px;--giro:-17deg;--atraso:.2s"></span><span style="--x:93%;--y:31px;--giro:-29deg"></span>
         </div>
-        <span class="natal-estrela" style="--x:12%;--y:48%;--tam:18px"></span>
-        <span class="natal-estrela" style="--x:83%;--y:41%;--tam:22px"></span>
-        <span class="natal-estrela" style="--x:78%;--y:81%;--tam:10px"></span>
-        <div class="natal-enfeite"><div class="natal-marca"><img src="${LOGO_MARK}" alt=""></div></div>
+        <span class="natal-estrela" style="--x:12%;--y:48%;--tam:18px" aria-hidden="true"></span>
+        <span class="natal-estrela" style="--x:83%;--y:41%;--tam:22px" aria-hidden="true"></span>
+        <span class="natal-estrela" style="--x:78%;--y:81%;--tam:10px" aria-hidden="true"></span>
+        <button type="button" class="natal-enfeite" aria-label="Acender estrelas do enfeite de Natal" aria-pressed="false">
+          <span class="natal-casca"><span class="natal-marca"><img src="${LOGO_MARK}" alt=""></span></span>
+        </button>
+        <span class="natal-estrela natal-estrela-extra" style="--x:8%;--y:66%;--tam:16px;--de-x:62px;--de-y:-8px" aria-hidden="true"></span>
+        <span class="natal-estrela natal-estrela-extra" style="--x:21%;--y:35%;--tam:13px;--de-x:45px;--de-y:22px;--atraso:.09s" aria-hidden="true"></span>
+        <span class="natal-estrela natal-estrela-extra" style="--x:23%;--y:81%;--tam:19px;--de-x:40px;--de-y:-27px;--atraso:.06s" aria-hidden="true"></span>
+        <span class="natal-estrela natal-estrela-extra" style="--x:73%;--y:31%;--tam:15px;--de-x:-45px;--de-y:27px;--atraso:.08s" aria-hidden="true"></span>
+        <span class="natal-estrela natal-estrela-extra" style="--x:87%;--y:66%;--tam:20px;--de-x:-62px;--de-y:-9px;--atraso:.04s" aria-hidden="true"></span>
+        <span class="natal-estrela natal-estrela-extra" style="--x:68%;--y:91%;--tam:13px;--de-x:-40px;--de-y:-37px;--atraso:.13s" aria-hidden="true"></span>
       </div>`:`<div class="orb" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
         <div class="spin"><span class="dot"></span></div><div class="spin s2"><span class="dot"></span></div><div class="spin s3"><span class="dot"></span></div>
         <div class="disc"><img src="${LOGO_MARK}" alt=""></div></div>`}
-      <div>${SEASONAL_NATAL?'<span class="natal-saudacao">Boas festas!</span>':''}<h1>Gestão do cuidado domiciliar <em>em um só lugar.</em></h1><p>Administração, profissionais de saúde, pacientes e famílias entram pelo mesmo endereço. Cada um vê só o que é seu.</p></div>
+      <div>${SEASONAL_NATAL?'<span class="natal-dica" aria-hidden="true">Acenda as estrelas no enfeite</span><span class="natal-saudacao">Boas festas!</span>':''}<h1>Gestão do cuidado domiciliar <em>em um só lugar.</em></h1><p>Administração, profissionais de saúde, pacientes e famílias entram pelo mesmo endereço. Cada um vê só o que é seu.</p>
+        ${SEASONAL_NATAL?`<button type="button" class="natal-movimento">${natalPausado?"Retomar animações":"Pausar animações"}</button>`:""}
+      </div>
     </section>
     <section class="login-form">
       <form id="fLogin" novalidate>
@@ -1684,6 +1737,32 @@ function pgLogin(){
     </section>
     <div class="vb-foot">Viver Bem Atendimento Domiciliar · acesso protegido</div>
     <div class="vb-loader" id="vbLoader" hidden><div class="ld"><span><img src="${LOGO_MARK}" alt=""></span></div><div>Entrando…</div></div></div>`;
+}
+function bindNatal(root){
+  const login = $(".login.natal",root);
+  if(!login) return;
+  const cena = $(".natal-cena",login);
+  const enfeite = $(".natal-enfeite",cena);
+  const movimento = $(".natal-movimento",login);
+  const permiteMovimento = matchMedia("(prefers-reduced-motion: no-preference)");
+  const centralizar = ()=>cena.style.removeProperty("--natal-inclinacao");
+
+  cena.addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse" || natalPausado || !permiteMovimento.matches) return;
+    const {left,width} = cena.getBoundingClientRect();
+    const graus = ((e.clientX-left)/width-.5)*22;
+    cena.style.setProperty("--natal-inclinacao",`${graus.toFixed(1)}deg`);
+  });
+  cena.addEventListener("pointerleave",centralizar);
+  enfeite.addEventListener("click",()=>{
+    enfeite.setAttribute("aria-pressed",enfeite.getAttribute("aria-pressed")!=="true");
+  });
+  movimento.addEventListener("click",()=>{
+    natalPausado = !natalPausado;
+    centralizar();
+    login.toggleAttribute("data-natal-pausado",natalPausado);
+    movimento.textContent = natalPausado?"Retomar animações":"Pausar animações";
+  });
 }
 function vbLoad(on){ const l=document.getElementById("vbLoader"); if(l) l.hidden=!on; }
 function bindLogin(){
