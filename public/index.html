@@ -834,18 +834,122 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 }
 @media (prefers-reduced-motion:reduce){.vb2 *,.vb-loader *{animation:none!important}.vb2 .login-art,.vb2 .login-form{animation:none!important}}
 
-/* =================== TEMA DE NATAL (login) ===================
-   Para desligar: troque SEASONAL_NATAL para false no pgLogin. */
-.vb2.natal{--gold:#f4c95d;--red:#c8102e;--pine:#0f5132}
-.vb2.natal .vb-bg .g1{background:radial-gradient(closest-side,rgba(200,16,46,.35),transparent)!important}
-.vb2.natal .vb-bg .g2{background:radial-gradient(closest-side,rgba(15,81,50,.45),transparent)!important}
-.vb2.natal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(2px 2px at 10% 20%,#fff 60%,transparent),radial-gradient(2px 2px at 30% 70%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff 60%,transparent),radial-gradient(2.5px 2.5px at 75% 55%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 90% 85%,#fff 60%,transparent),radial-gradient(2px 2px at 45% 90%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 20% 45%,#fff 60%,transparent),radial-gradient(2px 2px at 65% 35%,#fff 60%,transparent);
-  background-size:260px 260px;opacity:.7;animation:vbNeve 18s linear infinite}
-@keyframes vbNeve{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 260px,0 260px,0 260px,0 260px,0 260px,0 260px,0 260px,0 260px}}
-.vb2.natal .btn-primary,.vb2.natal button[type=submit]{box-shadow:0 0 0 2px rgba(200,16,46,.25),0 10px 30px rgba(200,16,46,.2)}
-.vb2.natal .login-form h1::after{content:" 🎄";}
-@media (prefers-reduced-motion:reduce){.vb2.natal::before{animation:none}}
+/* Tema de Natal da entrada. A versão normal usa a configuração SEASONAL_NATAL. */
+.login.vb2.natal{
+  grid-template-columns:minmax(0,530px) minmax(0,456px);
+  justify-content:center;
+  column-gap:clamp(24px,6vw,100px);
+  padding:34px 16px 48px;
+  background:#071220;
+}
+.natal .vb-bg .g1{
+  left:7%;top:2%;width:58%;height:85%;filter:none;
+  background:radial-gradient(ellipse,#142f54 0%,rgba(11,31,57,.55) 46%,transparent 72%);
+}
+.natal .vb-bg .g2{
+  right:-12%;bottom:-34%;width:70%;height:95%;filter:none;
+  background:radial-gradient(ellipse,rgba(23,71,60,.5),transparent 70%);
+}
+.natal .vb-bg .grid,.natal .vb-bg .floor{display:none}
+.natal .vb-bg i,.natal .login-art,.natal .login-form{animation:none}
+.natal .login-art{padding:24px 12px;gap:20px;overflow:visible}
+.natal .login-form{padding-inline:0}
+.natal .login-form form{
+  max-width:420px;
+  background:linear-gradient(155deg,#192638,#0d1928 72%);
+  border-color:#8f784e;
+  box-shadow:0 26px 64px -24px #01060e,inset 0 1px 0 rgba(246,214,148,.16);
+}
+.natal .f input{background:#0b1423;border-color:#62728b}
+.natal .f input::placeholder{color:#97a8bf}
+.natal .vb-foot{color:#99adc4;padding-inline:16px}
+
+.natal-cena{position:relative;width:min(100%,400px);height:292px}
+.natal-luzes,.natal-neve{position:absolute;inset:0;pointer-events:none}
+.natal-luzes::before{
+  content:"";position:absolute;inset:-19px 1% auto;height:102px;
+  border-bottom:1px solid #8e7958;border-radius:0 0 50% 50%;opacity:.6;
+}
+.natal-luzes span{
+  --luz:#ffd681;
+  position:absolute;left:var(--x);top:var(--y);width:7px;height:11px;
+  border-radius:38% 38% 55% 55%;transform:rotate(var(--giro,0deg));
+  color:var(--luz);background:radial-gradient(circle at 45% 30%,#fff7de,currentColor 70%);
+  box-shadow:0 0 12px currentColor,0 0 24px currentColor;
+}
+.natal-luzes span:nth-child(3n){--luz:#8dceb1}
+.natal-luzes span:nth-child(4n){--luz:#f1a296}
+.natal-luzes span::before{
+  content:"";position:absolute;inset:-3px 1px auto;height:4px;
+  border-radius:2px 2px 0 0;background:#937b54;
+}
+.natal-neve{
+  border-radius:50%;opacity:.58;
+  background-image:radial-gradient(2px 2px at 10% 20%,#fff 45%,transparent),
+    radial-gradient(2px 2px at 38% 58%,#fff 45%,transparent),
+    radial-gradient(3px 3px at 76% 27%,#ffe9ad 42%,transparent),
+    radial-gradient(2px 2px at 67% 80%,#fff 45%,transparent),
+    radial-gradient(2px 2px at 94% 54%,#fff 45%,transparent);
+  background-size:147px 118px;
+  mask-image:radial-gradient(ellipse,#000 42%,transparent 73%);
+}
+.natal-enfeite{
+  position:absolute;left:50%;bottom:12px;translate:-50% 0;
+  width:206px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 17%,#f4a098 0%,#bb3544 25%,#862337 55%,#451124 85%);
+  border:1px solid #d9a071;
+  box-shadow:0 20px 40px -16px #020811,0 0 60px -15px #973149,inset 0 2px 4px #ffd3a2;
+  transform-origin:50% -17%;
+}
+.natal-enfeite::before{
+  content:"";position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;
+  width:20px;height:24px;border:1px solid #d1a965;border-radius:50%;
+}
+.natal-enfeite::after{
+  content:"";position:absolute;bottom:calc(100% - 3px);left:50%;translate:-50% 0;
+  width:47px;height:22px;border:1px solid #bb8a47;border-radius:7px 7px 4px 4px;
+  background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(86,55,13,.24) 5px 6px),
+    linear-gradient(100deg,#97703b,#ffe4a0 32%,#c49958 70%,#9f7239);
+}
+.natal-marca{
+  display:grid;place-items:center;width:80%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 36% 26%,#fff,#e7edf6 85%);
+  border:2px solid #f2cd83;
+  box-shadow:0 0 0 5px rgba(72,14,33,.42),inset 0 1px 7px rgba(12,43,84,.15);
+}
+.natal-marca img{width:85%;height:auto}
+.natal-estrela{
+  position:absolute;left:var(--x);top:var(--y);width:var(--tam);aspect-ratio:1;
+  background:#ffe4a0;
+  clip-path:polygon(50% 0,58% 36%,72% 28%,64% 42%,100% 50%,64% 58%,72% 72%,58% 64%,50% 100%,42% 64%,28% 72%,36% 58%,0 50%,36% 42%,28% 28%,42% 36%);
+}
+.natal .natal-saudacao{
+  display:block;margin-bottom:12px;color:#f6d992;
+  font-size:clamp(1.2rem,2.4vw,1.6rem);font-weight:600;letter-spacing:.02em;
+}
+.natal .login-art h1{max-width:25ch;text-wrap:balance}
+.natal .login-art h1 em{white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .natal-neve{animation:natalNeve 4.6s ease-out both}
+  .natal-enfeite{animation:natalEnfeite 2.2s ease-in-out both}
+  .natal-luzes span{animation:natalLuz 1.9s var(--atraso,0s) ease-in-out both}
+}
+@keyframes natalNeve{from{background-position:0 -28px;opacity:.15}to{background-position:4px 0;opacity:.58}}
+@keyframes natalEnfeite{0%{transform:rotate(-7deg)}45%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}100%{transform:none}}
+@keyframes natalLuz{0%{opacity:.4}55%{opacity:1}75%{opacity:.7}100%{opacity:1}}
+@media (max-width:760px){
+  .login.vb2.natal{grid-template-columns:minmax(0,460px);padding:8px 16px 46px}
+  .natal .login-art{padding:0 0 4px;gap:4px}
+  .natal-cena{width:min(100%,270px);height:157px}
+  .natal-luzes{transform:scaleY(.65);transform-origin:top}
+  .natal-enfeite{width:108px;bottom:5px}
+  .natal-enfeite::before{width:12px;height:14px;bottom:calc(100% + 7px)}
+  .natal-enfeite::after{width:26px;height:14px}
+  .natal .natal-saudacao{margin-bottom:3px;font-size:1.04rem}
+  .natal .login-art h1{max-width:24ch;font-size:1.04rem}
+  .natal .login-form{padding-bottom:10px}
+  .natal .login-form form{gap:12px}
+}
 </style>
 
 <style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -1545,10 +1649,22 @@ function pgLogin(){
   return `<div class="login vb2${SEASONAL_NATAL?" natal":""}">
     <div class="vb-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i><i class="floor"></i></div>
     <section class="login-art">
-      <div class="orb" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      ${SEASONAL_NATAL?`<div class="natal-cena" aria-hidden="true">
+        <div class="natal-neve"></div>
+        <div class="natal-luzes">
+          <span style="--x:6%;--y:31px;--giro:29deg"></span><span style="--x:15%;--y:53px;--giro:17deg;--atraso:.2s"></span>
+          <span style="--x:26%;--y:71px;--giro:10deg;--atraso:.4s"></span><span style="--x:38%;--y:81px;--giro:5deg;--atraso:.6s"></span>
+          <span style="--x:61%;--y:81px;--giro:-5deg;--atraso:.6s"></span><span style="--x:73%;--y:71px;--giro:-10deg;--atraso:.4s"></span>
+          <span style="--x:84%;--y:53px;--giro:-17deg;--atraso:.2s"></span><span style="--x:93%;--y:31px;--giro:-29deg"></span>
+        </div>
+        <span class="natal-estrela" style="--x:12%;--y:48%;--tam:18px"></span>
+        <span class="natal-estrela" style="--x:83%;--y:41%;--tam:22px"></span>
+        <span class="natal-estrela" style="--x:78%;--y:81%;--tam:10px"></span>
+        <div class="natal-enfeite"><div class="natal-marca"><img src="${LOGO_MARK}" alt=""></div></div>
+      </div>`:`<div class="orb" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
         <div class="spin"><span class="dot"></span></div><div class="spin s2"><span class="dot"></span></div><div class="spin s3"><span class="dot"></span></div>
-        <div class="disc"><img src="${LOGO_MARK}" alt=""></div></div>
-      <div><h1>Gestão do cuidado domiciliar <em>em um só lugar.</em></h1><p>Administração, profissionais de saúde, pacientes e famílias entram pelo mesmo endereço. Cada um vê só o que é seu.</p></div>
+        <div class="disc"><img src="${LOGO_MARK}" alt=""></div></div>`}
+      <div>${SEASONAL_NATAL?'<span class="natal-saudacao">Boas festas!</span>':''}<h1>Gestão do cuidado domiciliar <em>em um só lugar.</em></h1><p>Administração, profissionais de saúde, pacientes e famílias entram pelo mesmo endereço. Cada um vê só o que é seu.</p></div>
     </section>
     <section class="login-form">
       <form id="fLogin" novalidate>
