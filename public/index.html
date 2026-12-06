@@ -1780,27 +1780,50 @@ const PL_SPEC = () => {
     {k:"valorCobrado",l:"Valor cobrado (R$)",t:"number",step:"0.01",h:"Do paciente ou operadora"},{k:"valorPago",l:"Valor ao profissional (R$)",t:"number",step:"0.01"}
   ];
 };
-/* 12x36: um dia sim, um dia não, a partir da data inicial, pelo número de meses escolhido */
+/* Escalas do novo plantão (padrão de dias: 1 = trabalha, 0 = folga). */
+const PADROES={"12x36":[1,0],"24x24":[1,0],"24x48":[1,0,0],"48x48":[1,0,0,0],"5x2":[1,1,1,1,1,0,0],"6x1":[1,1,1,1,1,1,0],"semanal":[1,0,0,0,0,0,0]};
 function ymdLocal(dt){ return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
-function datas12(inicio, meses){
-  const fim=new Date(inicio+"T12:00"); fim.setMonth(fim.getMonth()+meses); const limite=ymdLocal(fim);
-  const out=[]; for(let i=0;;i++){ const d=addDays(inicio,2*i); if(d>=limite) break; out.push(d); } return out;
+/* Datas do plano. silent=true só calcula (usado na prévia); sem ele, mostra erro no formulário. */
+function datasDoPlano(inicio, esc, b, silent){
+  const fail=m=>{ if(!silent) showErr(b,m); return null; };
+  if(esc==="avulso") return [inicio];
+  if(esc==="personalizado"){ const ds=[...$$('input[name="rep_dia"]:checked',b)].map(i=>+i.value); if(!ds.length) return fail("Escolha os dias da semana."); return [...Array(28)].map((_,i)=>addDays(inicio,i)).filter(d=>ds.includes(new Date(d+"T12:00").getDay())); }
+  const tipo=$("#f_durTipo",b).value, dur={tipo};
+  if(tipo==="meses") dur.n=+$("#f_per",b).value;
+  if(tipo==="qtd"){ dur.n=+$("#f_qtd",b).value; if(!(dur.n>0)) return fail("Informe a quantidade de plantões."); }
+  if(tipo==="ate"){ dur.data=$("#f_ate",b).value; if(!dur.data) return fail("Escolha a data final."); }
+  const padrao=PADROES[esc]||[1]; let limite=null;
+  if(tipo==="meses"){ const f=new Date(inicio+"T12:00"); f.setMonth(f.getMonth()+dur.n); limite=ymdLocal(f); }
+  if(tipo==="ate") limite=addDays(dur.data,1);
+  const out=[]; for(let i=0;i<2000;i++){ const d=addDays(inicio,i); if(limite&&d>=limite) break; if(tipo==="qtd"&&out.length>=dur.n) break; if(padrao[i%padrao.length]) out.push(d); }
+  return out;
 }
 function formPlantao(pre={}, id){
   const p = id ? Store.get("plantoes",id) : {data:today(),inicio:"07:00",mod:"12",horas:1,...pre};
   if(!id){ const tb=Store.cfg().tabela?.[p.mod]; if(tb && p.valorCobrado==null){ p.valorCobrado=tb.cobra; p.valorPago=tb.paga; } }
   const spec=PL_SPEC();
-  const rep = id?"":`<label class="f">Repetir <small>Cria o mesmo plantão nos dias seguintes</small><select id="f_rep"><option value="1">Só este dia</option><option value="7">7 dias seguidos</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="dias">Dias da semana escolhidos (4 semanas)</option><option value="12x36">12x36: um dia sim, um dia não</option></select></label>
-    <div id="rep12" class="checks" hidden><label>Período <select id="f_per"><option value="1">1 mês</option><option value="3" selected>3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label></div>
+  const escCards=[["avulso","Avulso","1 plantão"],["12x36","12×36","12h trabalho, 36h de folga"],["24x24","24×24","24h trabalho, 24h de folga"],["24x48","24×48","24h trabalho, 48h de folga"],["48x48","48×48","48h trabalho, 48h de folga"],["5x2","5×2","5 dias, 2 de folga"],["6x1","6×1","6 dias, 1 de folga"],["semanal","Semanal","mesmo dia da semana"],["personalizado","Personalizado","escolha os dias"]];
+  const rep = id?"":`<fieldset class="f" style="border:0;padding:0"><legend class="f">Escala de trabalho</legend><div class="checks" id="escCards">${escCards.map(([v,t,sub],i)=>`<label class="esc-card"><input type="radio" name="esc" value="${v}" ${i===0?"checked":""}><b>${t}</b><small>${sub}</small></label>`).join("")}</div></fieldset>
+    <div id="escDur" hidden><label class="f">Duração da série <select id="f_durTipo"><option value="meses">Por meses</option><option value="qtd">Por quantidade</option><option value="ate">Até uma data</option></select></label>
+    <label class="f" id="durMeses">Meses <select id="f_per"><option value="1">1 mês</option><option value="3" selected>3 meses</option><option value="6">6 meses</option><option value="9">9 meses</option><option value="12">12 meses</option></select></label>
+    <label class="f" id="durQtd" hidden>Quantidade de plantões <input type="number" id="f_qtd" min="1" value="10"></label>
+    <label class="f" id="durAte" hidden>Até <input type="date" id="f_ate"></label></div>
     <div id="repDias" class="checks" hidden>${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map((d,i)=>`<label><input type="checkbox" name="rep_dia" value="${i}">${d}</label>`).join("")}</div>`;
   const b=modal(id?"Editar plantão":"Novo plantão", fields(spec,p)+rep+`<p class="note small" id="plConf" hidden></p><div class="actions"><button class="btn btn-primary" data-act="savePlantao" data-id="${id||""}">Salvar</button></div>`,{wide:1});
   const mod=$("#f_mod",b), hr=$("#f_horas",b);
   const sync=()=>{ hr.closest("label").style.display = mod.value==="hora"?"":"none"; };
   const price=()=>{ const tb=Store.cfg().tabela?.[mod.value]; if(!tb) return; const h=mod.value==="hora"?(+hr.value||1):1; $("#f_valorCobrado",b).value=(tb.cobra*h).toFixed(2); $("#f_valorPago",b).value=(tb.paga*h).toFixed(2); };
   mod.onchange=()=>{sync();price();}; hr.oninput=price; sync();
-  const r=$("#f_rep",b), per=$("#f_per",b), prev=()=>{ const ds=datas12(p.data||today(), +per.value); const pl=$("#plConf",b); pl.hidden=false; pl.textContent=`${ds.length} plantões de ${p.horas||12}h · ${ds.length*(+p.horas||12)}h no total (${fmtDay(ds[0])} a ${fmtDay(ds[ds.length-1])})`; };
-  if(r) r.onchange=()=>{ $("#repDias",b).hidden=r.value!=="dias"; $("#rep12",b).hidden=r.value!=="12x36"; if(r.value==="12x36") prev(); else $("#plConf",b).hidden=true; };
-  per.onchange=prev;
+  if($("#escCards",b)){
+    const esc=()=>$('input[name="esc"]:checked',b)?.value||"avulso";
+    const prev=()=>{ const pl=$("#plConf",b), e=esc(); if(e==="avulso"||e==="personalizado"){ pl.hidden=true; return; }
+      const d=datasDoPlano(p.data||today(), e, b, true)||[]; const h=$("#f_mod",b).value==="hora"?(+$("#f_horas",b).value||1):(+$("#f_mod",b).value||12);
+      pl.hidden=false; pl.textContent=d.length?`${d.length} plantões de ${h}h · ${d.length*h}h no total · ${fmtDay(d[0])} a ${fmtDay(d[d.length-1])}`:"Nenhum plantão com essa escala e período."; };
+    const atualiza=()=>{ const e=esc(), t=$("#f_durTipo",b).value; $("#escDur",b).hidden=(e==="avulso"||e==="personalizado"); $("#repDias",b).hidden=e!=="personalizado";
+      $("#durMeses",b).hidden=t!=="meses"; $("#durQtd",b).hidden=t!=="qtd"; $("#durAte",b).hidden=t!=="ate"; prev(); };
+    $$('input[name="esc"]',b).forEach(i=>i.onchange=atualiza); $("#f_durTipo",b).onchange=atualiza; $("#f_per",b).onchange=prev; $("#f_qtd",b).oninput=prev; $("#f_ate",b).onchange=prev;
+    $("#f_mod",b).addEventListener("change",prev); $("#f_horas",b).addEventListener("input",prev); atualiza();
+  }
 }
 function plantaoView(id){
   const p=Store.get("plantoes",id); if(!p) return;
@@ -2856,10 +2879,7 @@ const ACT = {
     v.horas = v.mod==="hora" ? (+v.horas||1) : +v.mod; v.valorCobrado=+v.valorCobrado||0; v.valorPago=+v.valorPago||0;
     { const pf=Store.get("profissionais",v.profId); v.profNome=pf?.nome||""; v.profFuncao=pf?.funcao||""; }
     if(id){ const p={...Store.get("plantoes",id),...v}; const c=conflito(p); if(c&&b.dataset.force!=="1"){ b.dataset.force="1"; return showErr(b,`${proName(p.profId)} já tem plantão em ${pacName(c.pacId)} nesse horário (${fmtDay(c.data)}, ${c.inicio}–${fim(c)}). Clique em Salvar de novo para manter assim.`); } await Store.put("plantoes",p); closeModal(); toast("Plantão atualizado"); return render(); }
-    let dates=[v.data]; const rep=$("#f_rep",b).value;
-    if(rep==="dias"){ const ds=$$('input[name="rep_dia"]:checked',b).map(i=>+i.value); if(!ds.length) return showErr(b,"Escolha os dias da semana."); dates=[...Array(28)].map((_,i)=>addDays(v.data,i)).filter(d=>ds.includes(new Date(d+"T12:00").getDay())); }
-    else if(rep==="12x36"){ dates=datas12(v.data,+$("#f_per",b).value); }
-    else dates=[...Array(+rep)].map((_,i)=>addDays(v.data,i));
+    const dates=datasDoPlano(v.data, $('input[name="esc"]:checked',b)?.value||"avulso", b); if(!dates) return; if(!dates.length) return showErr(b,"Nenhum plantão com essa escala e período.");
     const novos=dates.map(d=>({id:uid("pl"),...v,data:d,status:"agendado",recebido:false,pago:false,evolucao:null}));
     const conf=novos.map(conflito).filter(Boolean);
     if(conf.length&&b.dataset.force!=="1"){ b.dataset.force="1"; return showErr(b,`${proName(v.profId)} já tem ${conf.length} plantão(ões) no mesmo horário. Clique em Salvar de novo para criar mesmo assim.`); }
