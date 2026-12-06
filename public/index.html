@@ -883,15 +883,33 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   content:"";position:absolute;inset:-3px 1px auto;height:4px;
   border-radius:2px 2px 0 0;background:#937b54;
 }
-.natal-neve{
-  border-radius:50%;opacity:.58;
-  background-image:radial-gradient(2px 2px at 10% 20%,#fff 45%,transparent),
-    radial-gradient(2px 2px at 38% 58%,#fff 45%,transparent),
-    radial-gradient(3px 3px at 76% 27%,#ffe9ad 42%,transparent),
-    radial-gradient(2px 2px at 67% 80%,#fff 45%,transparent),
-    radial-gradient(2px 2px at 94% 54%,#fff 45%,transparent);
-  background-size:147px 118px;
-  mask-image:radial-gradient(ellipse,#000 42%,transparent 73%);
+.natal-neve{overflow:hidden}
+.natal-neve::before,.natal-neve::after{
+  content:"";position:absolute;inset:calc(-1 * var(--altura-neve)) -26px 0;
+  background-size:var(--largura-neve) var(--altura-neve);
+}
+.natal-neve::before{
+  --largura-neve:412px;--altura-neve:317px;--queda:14s;--vento:8s;
+  opacity:.6;
+  background-image:radial-gradient(circle at 8% 9%,#ecf6ff 0 1px,transparent 1.8px),
+    radial-gradient(circle at 33% 18%,#ecf6ff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 62% 7%,#ecf6ff 0 1.3px,transparent 2px),
+    radial-gradient(circle at 86% 31%,#ecf6ff 0 1px,transparent 1.8px),
+    radial-gradient(circle at 19% 46%,#ecf6ff 0 1.2px,transparent 2px),
+    radial-gradient(circle at 51% 58%,#ecf6ff 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 73% 72%,#ecf6ff 0 1.1px,transparent 1.7px),
+    radial-gradient(circle at 36% 87%,#ecf6ff 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 94% 93%,#ecf6ff 0 1.3px,transparent 2px);
+}
+.natal-neve::after{
+  --largura-neve:493px;--altura-neve:431px;--queda:9s;--vento:5s;
+  opacity:.8;
+  background-image:radial-gradient(circle at 13% 17%,#fff 0 1.7px,rgba(202,225,255,.45) 2.8px,transparent 4.4px),
+    radial-gradient(circle at 74% 22%,#fff 0 1.4px,rgba(202,225,255,.4) 2.2px,transparent 3.8px),
+    radial-gradient(circle at 45% 43%,#fff 0 2px,rgba(202,225,255,.4) 3px,transparent 5px),
+    radial-gradient(circle at 91% 64%,#fff 0 1.7px,rgba(202,225,255,.45) 2.8px,transparent 4.4px),
+    radial-gradient(circle at 21% 83%,#fff 0 1.4px,rgba(202,225,255,.4) 2.4px,transparent 4px),
+    radial-gradient(circle at 64% 91%,#fff 0 1.8px,rgba(202,225,255,.45) 2.9px,transparent 4.5px);
 }
 .natal-enfeite{
   position:absolute;left:50%;bottom:12px;translate:-50% 0;
@@ -950,7 +968,10 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.natal-enfeite:hover .natal-casca{border-color:#ffe5a8}}
 @media (prefers-reduced-motion:no-preference){
   .natal-movimento{display:block}
-  .natal:not([data-natal-pausado]) .natal-neve{animation:natalNeve 10s linear infinite}
+  .natal-neve::before,.natal-neve::after{
+    animation:natalNeve var(--queda) linear infinite,natalVento var(--vento) ease-in-out infinite alternate;
+  }
+  .natal[data-natal-pausado] .natal-neve::before,.natal[data-natal-pausado] .natal-neve::after{animation-play-state:paused}
   .natal:not([data-natal-pausado]) .natal-casca{
     animation:natalEnfeite 5s ease-in-out infinite;
     rotate:var(--natal-inclinacao,0deg);transition:rotate .2s ease-out,box-shadow .25s ease-out;
@@ -960,7 +981,8 @@ a.kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     animation:natalEstrela .7s var(--atraso,0s) cubic-bezier(.2,.85,.35,1.2) both;
   }
 }
-@keyframes natalNeve{to{background-position:147px 118px}}
+@keyframes natalNeve{to{transform:translateY(var(--altura-neve))}}
+@keyframes natalVento{from{translate:-22px 0}to{translate:22px 0}}
 @keyframes natalEnfeite{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes natalLuz{from{opacity:.57}to{opacity:1}}
 @keyframes natalEstrela{
@@ -1690,10 +1712,9 @@ let natalPausado = false;
 function pgLogin(){
   const demo = Store.mode==="demo";
   return `<div class="login vb2${SEASONAL_NATAL?" natal":""}"${SEASONAL_NATAL&&natalPausado?" data-natal-pausado":""}>
-    <div class="vb-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i><i class="floor"></i></div>
+    <div class="vb-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i><i class="floor"></i>${SEASONAL_NATAL?'<div class="natal-neve"></div>':''}</div>
     <section class="login-art">
       ${SEASONAL_NATAL?`<div class="natal-cena">
-        <div class="natal-neve" aria-hidden="true"></div>
         <div class="natal-luzes" aria-hidden="true">
           <span style="--x:6%;--y:31px;--giro:29deg"></span><span style="--x:15%;--y:53px;--giro:17deg;--atraso:.2s"></span>
           <span style="--x:26%;--y:71px;--giro:10deg;--atraso:.4s"></span><span style="--x:38%;--y:81px;--giro:5deg;--atraso:.6s"></span>
