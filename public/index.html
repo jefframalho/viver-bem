@@ -1177,7 +1177,7 @@ function seed(){
   cand.forEach(c=>{ c.docs=Object.fromEntries(DOCS.map(([k])=>[k,{nome:k+".jpg",kb:120,em:c.criado}])); delete c.cv; });
   cand[2].docsOk=Object.fromEntries(DOCS.map(([k])=>[k,true]));
   cand[1].docsOk={selfie:true,identidade:true,conselho:true,curriculo:true}; cand[1].reenvio=["endereco"];
-  const cfg={id:"empresa",nome:"Viver Bem Atendimento Domiciliar",cnpj:"",endereco:"",cidade:"",whatsapp:"",email:"",tabela:tab,diaPagamento:"10",raio:300,tolerancia:15,exemploValores:true,teleValores:{medica:180,enfermagem:90,fisioterapia:120,fono:120,nutricao:120,psicologia:150},videoBase:"https://meet.jit.si/",pixChave:"",linkPagamento:""};
+  const cfg={id:"empresa",nome:"Viver Bem Atendimento Domiciliar",cnpj:"",endereco:"",cidade:"",whatsapp:"11934953657",email:"",tabela:tab,diaPagamento:"10",raio:300,tolerancia:15,exemploValores:true,teleValores:{medica:180,enfermagem:90,fisioterapia:120,fono:120,nutricao:120,psicologia:150},videoBase:"https://meet.jit.si/",pixChave:"",linkPagamento:""};
   const ct=[];
   ct.push(makeContrato("autonomo",{refId:"VB-EX03C",exemplo:true,nome:cand[2].nome,cpf:cand[2].cpf,funcao:cand[2].funcao,registro:cand[2].registro,cidade:cand[2].cidade},cfg,"ct-ex1"));
   const cp=makeContrato("paciente",{refId:"pac1",exemplo:true,respNome:"Antônio Alves de Lima",respCpf:"52998224725",respEnd:"Rua São Pedro, 120, Centro, Mauriti/CE",pacNome:pac[0].nome,servicos:"Plantão noturno de 12h (19h às 7h), todos os dias, com técnico(a) de enfermagem, e supervisão de enfermagem semanal.",valor:"R$ 320,00 por plantão, faturado mensalmente",venc:"5"},cfg,"ct-ex2");
