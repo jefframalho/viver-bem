@@ -2133,7 +2133,7 @@ function pgProfissional(id){
     <div class="actions"><button class="btn btn-line" data-act="editProf" data-id="${id}">Editar</button><button class="btn btn-line" data-act="acessoProf" data-id="${id}">${p.acesso?"Acesso ao app":"Criar acesso ao app"}</button><a class="btn btn-line" target="_blank" rel="noopener" href="${wa(p.tel)}">${ICON.wa}WhatsApp</a></div></div>
   <div class="kpis"><div class="kpi"><b>${mesPl.length}</b><span>Plantões realizados no mês</span></div><div class="kpi"><b>${brl(aPagar)}</b><span>A pagar</span></div><div class="kpi"><b>${faltas}</b><span>Faltas registradas</span></div></div>
   <div class="grid2">
-    ${(()=>{ const d=p.docs||{}; const n=DOCS.filter(([k])=>d[k]).length; return `<section class="card"><div class="card-h"><h2>Documentos</h2><span class="pill ${n===DOCS.length?"p-ok":"p-warn"}">${n} de ${DOCS.length}</span></div><div class="tablewrap"><table><tbody>${DOCS.map(([k,l])=>`<tr><td>${l}</td><td class="r">${d[k]?`<span class="small muted">${fmtDay(d[k].em.slice(0,10))}</span> <button class="btn btn-sm btn-line" data-act="verDoc" data-id="${p.id}_${k}">Ver</button>`:'<span class="pill p-warn">Falta</span>'}</td></tr>`).join("")}</tbody></table></div></section>`; })()}
+    ${(()=>{ const d=p.docs||{}; const n=DOCS.filter(([k])=>d[k]).length; return `<section class="card"><div class="card-h"><h2>Documentos</h2><span class="pill ${n===DOCS.length?"p-ok":"p-warn"}">${n} de ${DOCS.length}</span></div><div class="tablewrap"><table><tbody>${DOCS.map(([k,l])=>`<tr><td>${l}</td><td class="r">${d[k]?`<span class="small muted">${fmtDay(d[k].em.slice(0,10))}</span> <button class="btn btn-sm btn-line" data-act="verDoc" data-id="${p.id}_${k}">Ver</button>`:'<span class="pill p-warn">Falta</span>'}</td><td class="r"><label class="btn btn-sm ${d[k]?"btn-line":"btn-primary"}">${d[k]?"Trocar":"Subir"}<input type="file" class="sr admdoc" data-prof="${p.id}" data-doc="${k}" accept="image/*,.pdf"></label></td></tr>`).join("")}</tbody></table></div></section>`; })()}
     <section class="card"><h2>Dados</h2><dl class="kv"><dt>WhatsApp</dt><dd>${esc(p.tel)}</dd><dt>E-mail</dt><dd>${esc(p.email||"-")}</dd><dt>CPF/CNPJ</dt><dd>${esc(fmtCPF(p.cpf)||"-")}</dd><dt>Endereço</dt><dd>${esc(endCompleto(p)||"-")}</dd><dt>Atende em</dt><dd>${esc(p.areas||p.cidade||"-")}</dd><dt>Disponibilidade</dt><dd>${esc((p.disp||[]).join(", ")||"-")}</dd><dt>Pix</dt><dd>${esc(p.pix||"-")}</dd><dt>Documentos</dt><dd>${p.candId&&Store.get("candidatos",p.candId)?`<button class="btn btn-sm btn-line" data-act="verDocs" data-id="${p.candId}">Ver documentos</button>`:"Cadastrado sem candidatura"}</dd><dt>Check-in</dt><dd>${(p.exigeLocal||"sim")==="nao"?'<span class="pill p-warn">Liberado fora do endereço</span>':'<span class="pill p-ok">Só no endereço</span>'}</dd><dt>Pagamento</dt><dd>${p.porHora==="sim"?'<span class="pill p-cop">Computado por hora</span>':"Valor cheio do plantão"}</dd><dt>Acesso ao app</dt><dd>${p.acesso?esc(p.acesso):"Ainda não criado"}</dd><dt>Contrato</dt><dd>${ct?`<span class="pill ${ct.status==="assinado"?"p-ok":"p-warn"}">${ct.status==="assinado"?"Assinado":"Pendente"}</span>`:'<button class="btn btn-sm btn-line" data-act="ctProf" data-id="'+id+'">Gerar contrato de autônomo</button>'}</dd></dl></section>
     <section class="card"><h2>Próximos plantões</h2>${prox.length?`<div class="day">${prox.map(x=>shiftRow(x).replace('<span class="t">',`<span class="t"><small>${fmtDay(x.data).slice(0,5)}</small>`)).join("")}</div>`:`<p class="empty">Nenhum plantão agendado.</p>`}</section>
   </div>`;
@@ -4440,6 +4440,20 @@ Object.assign(ACT, {
     if(!email) return toast("Seu e-mail de acesso não está no cadastro. Fale com a administração.");
     try{ await Store.auth.sendPasswordResetEmail(email); toast("Enviamos o link de troca de senha para "+email); }
     catch(e){ toast("Não foi possível enviar agora."); } }
+});
+/* administração sobe documento na ficha da profissional */
+document.addEventListener("change", async e=>{
+  const input=e.target; if(!input.classList?.contains("admdoc")) return;
+  const file=input.files[0]; if(!file) return;
+  const k=input.dataset.doc, pid=input.dataset.prof, lbl=input.closest("label"), txt=lbl.textContent;
+  lbl.textContent="Salvando...";
+  try{
+    const data=await prepFile(file);
+    await Store.put("documentos",{id:`${pid}_${k}`,prof:pid,tipo:k,nome:file.name,data,criado:new Date().toISOString()});
+    const p=Store.get("profissionais",pid); p.docs={...(p.docs||{}),[k]:{nome:file.name,em:new Date().toISOString(),kb:Math.max(1,Math.round(data.length*0.75/1024))}};
+    await Store.put("profissionais",p);
+    toast(DOC_NAME[k]+" salvo"); render();
+  }catch(err){ lbl.textContent=txt; input.value=""; toast(err.message||"Não foi possível salvar"); }
 });
 /* envio de documento pelo profissional */
 document.addEventListener("change", async e=>{
