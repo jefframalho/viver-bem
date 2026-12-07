@@ -1135,7 +1135,14 @@ function regInfo(r, pac){ if(!r) return null; const g=geoOf(pac); const d=(r.lat
   return {hora:hhmm(r.em), d, longe:d!=null&&d>raioDe(pac), semGeo:r.lat==null, map:r.lat!=null?`https://www.google.com/maps?q=${r.lat},${r.lng}`:null}; }
 const atrasoMin = p => p.chegada ? Math.round((new Date(p.chegada.em).getTime()-tStart(p))/6e4) : null;
 const rotaURL = pac => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(geoOf(pac)?geoOf(pac).join(","):`${pac.endereco}, ${loc(pac)}`);
-function getPos(){ return new Promise(ok=>{ if(!navigator.geolocation) return ok(null); try{ navigator.geolocation.getCurrentPosition(x=>ok({lat:+x.coords.latitude.toFixed(6),lng:+x.coords.longitude.toFixed(6),acc:Math.round(x.coords.accuracy)}),()=>ok(null),{enableHighAccuracy:true,timeout:12000,maximumAge:0}); }catch(e){ ok(null); } }); }
+let geoErro=null;
+function getPos(alta=true){ return new Promise(ok=>{
+  if(!navigator.geolocation){ geoErro=-1; return ok(null); }
+  navigator.geolocation.getCurrentPosition(
+    x=>{ geoErro=null; ok({lat:+x.coords.latitude.toFixed(6),lng:+x.coords.longitude.toFixed(6),acc:Math.round(x.coords.accuracy)}); },
+    err=>{ geoErro=err.code; if(alta&&err.code!==1) return getPos(false).then(ok); ok(null); },
+    {enableHighAccuracy:alta,timeout:alta?12000:20000,maximumAge:0});
+}); }
 const raioDe = pac => +(pac?.raio) || +(Store.cfg().raio) || 300;
 const exigeLocal = (pac, pro) => (pac?.exigeLocal||"sim")!=="nao" && (pro?.exigeLocal||"sim")!=="nao";
 function validaLocal(p, pos){
@@ -1143,7 +1150,7 @@ function validaLocal(p, pos){
   if(!exigeLocal(pac,pro)) return {ok:true};
   const g=geoOf(pac);
   if(!g) return {ok:false,msg:"A localização da casa deste paciente ainda não foi cadastrada. Avise a administração para liberar o registro."};
-  if(!pos) return {ok:false,msg:"Ative a localização do celular e permita o acesso ao navegador. Neste atendimento o registro só é aceito no endereço do paciente."};
+  if(!pos){ const msg = geoErro===1 ? "O navegador está bloqueando a localização deste site. Clique no cadeado ao lado do endereço, escolha Localização e Permitir, e recarregue a página." : geoErro===2 ? "O aparelho não conseguiu identificar a localização. Ligue a localização (GPS ou Wi-Fi) e tente de novo." : geoErro===3 ? "A localização demorou para responder. Vá para perto de uma janela ou área aberta e tente de novo." : "Não foi possível obter a localização neste aparelho. Se você já permitiu, feche e abra a página de novo, e confira se a localização do sistema está ligada."; return {ok:false,msg}; }
   if(pos.acc>1000) return {ok:false,msg:`O sinal de GPS está fraco (precisão de ${pos.acc} m). Vá para perto de uma janela ou área aberta e tente de novo.`};
   const d=distM([pos.lat,pos.lng],g), r=raioDe(pac);
   if(d>r) return {ok:false,d,msg:`Você está a ${fmtDist(d)} do endereço do paciente. O registro só é permitido a até ${r} m da casa.`};
