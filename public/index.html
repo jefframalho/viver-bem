@@ -2207,7 +2207,7 @@ function pgCandidato(id){
 let ctFiltro="todos";
 function ctTable(list){
   if(!list.length) return `<p class="empty">Nenhum contrato.</p>`;
-  return `<div class="tablewrap"><table><thead><tr><th>Contrato</th><th>Tipo</th><th>Criado</th><th>Situação</th><th></th></tr></thead><tbody>${list.sort((a,b)=>b.criado.localeCompare(a.criado)).map(c=>`<tr><td><b>${esc(c.titulo)}</b>${ex(c)}</td><td>${c.tipo==="autonomo"?"Profissional autônomo":"Paciente / família"}</td><td class="num">${fmtDay(c.criado.slice(0,10))}</td><td><span class="pill ${c.status==="assinado"?"p-ok":"p-warn"}">${c.status==="assinado"?"Assinado":"Aguardando assinatura"}</span></td><td class="r"><div class="actions" style="justify-content:flex-end"><button class="btn btn-sm btn-line" data-act="verContrato" data-id="${c.id}">Ver</button>${c.status!=="assinado"?`<button class="btn btn-sm btn-line" data-act="copy" data-v="${esc(contratoLink(c))}">${ICON.link}Link</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tablewrap"><table><thead><tr><th>Contrato</th><th>Tipo</th><th>Criado</th><th>Situação</th><th></th></tr></thead><tbody>${list.sort((a,b)=>b.criado.localeCompare(a.criado)).map(c=>`<tr><td><b>${esc(c.titulo)}</b>${ex(c)}</td><td>${c.tipo==="autonomo"?"Profissional autônomo":"Paciente / família"}</td><td class="num">${fmtDay(c.criado.slice(0,10))}</td><td><span class="pill ${c.status==="assinado"?"p-ok":"p-warn"}">${c.status==="assinado"?"Assinado":"Aguardando assinatura"}</span></td><td class="r"><div class="actions" style="justify-content:flex-end"><button class="btn btn-sm btn-line" data-act="verContrato" data-id="${c.id}">Ver</button>${c.status!=="assinado"?`<button class="btn btn-sm btn-line" data-act="copy" data-v="${esc(contratoLink(c))}">${ICON.link}Link</button>`:""}${c.tipo==="autonomo"&&c.status!=="assinado"?`<button class="btn btn-sm btn-copper" data-act="contratarContrato" data-id="${c.id}">Contratar</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`;
 }
 function pgContratos(){
   const all=Store.all("contratos");
@@ -3320,6 +3320,12 @@ const ACT = {
     toast("Adicionado à equipe"); location.hash="profissional-"+p.id; },
   verContrato(id){ verContrato(id); },
   fecharInstalar(){ try{ localStorage.setItem("vb_instalar_fechado","1"); }catch(e){} render(); },
+  async contratarContrato(id){ const c=Store.get("contratos",id), cand=Store.get("candidatos",c.refId);
+    if(!cand) return toast("Candidato deste contrato não encontrado");
+    if(cand.status!=="aprovado"){ cand.status="aprovado"; (cand.hist=cand.hist||[]).push({s:"aprovado",em:new Date().toISOString()}); await Store.put("candidatos",cand); }
+    if(!Store.get("profissionais","pro-"+cand.id)) await Store.put("profissionais",fichaDoCandidato(cand));
+    if(cand.ownerUid) await Store.put("usuarios",{id:cand.ownerUid,role:"prof",profId:"pro-"+cand.id,nome:cand.nome,email:cand.email});
+    toast("Profissional contratado"); render(); },
   async verCv(id){ const d=await Store.fetchOne("curriculos",id); if(!d) return toast("Currículo não encontrado");
     const blob=await (await fetch(d.data)).blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.target="_blank"; a.rel="noopener"; a.download=d.nome; document.body.appendChild(a); a.click(); a.remove(); },
   async delContrato(id,b){ if(b.dataset.ok!=="1"){ b.dataset.ok="1"; b.textContent="Confirmar exclusão"; return; } const c=Store.get("contratos",id); const cand=Store.all("candidatos").find(x=>x.contratoId===id); if(cand){ delete cand.contratoId; await Store.put("candidatos",cand); } await Store.del("contratos",id); closeModal(); toast("Contrato excluído"); render(); },
