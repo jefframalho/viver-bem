@@ -1704,6 +1704,13 @@ window.addEventListener("appinstalled", () => {
   document.querySelectorAll('[data-act="instalarApp"]').forEach(botao => botao.remove());
 });
 
+/* Banner de instalação para a profissional: aparece na primeira entrada até instalar ou fechar */
+function bannerInstalar(){
+  if(appInstalado()) return "";
+  let fechado=false; try{ fechado=!!localStorage.getItem("vb_instalar_fechado"); }catch(e){}
+  if(fechado) return "";
+  return `<section class="card" style="border-color:var(--gold);margin-bottom:12px"><h2>Instale o Viver Bem no celular</h2><p class="small muted">Fica na tela inicial e abre como aplicativo, sem precisar digitar o endereço.</p><div class="actions"><button class="btn btn-primary" data-act="instalarApp">Instalar app</button><button class="btn btn-line" data-act="fecharInstalar">Agora não</button></div></section>`;
+}
 function botaoInstalar(classes){
   return appInstalado() ? "" : `<button type="button" class="btn ${classes}" data-act="instalarApp">Instalar app no celular</button>`;
 }
@@ -3312,6 +3319,7 @@ const ACT = {
     if(c.ownerUid) await Store.put("usuarios",{id:c.ownerUid,role:"prof",profId:p.id,nome:c.nome,email:c.email});
     toast("Adicionado à equipe"); location.hash="profissional-"+p.id; },
   verContrato(id){ verContrato(id); },
+  fecharInstalar(){ try{ localStorage.setItem("vb_instalar_fechado","1"); }catch(e){} render(); },
   async verCv(id){ const d=await Store.fetchOne("curriculos",id); if(!d) return toast("Currículo não encontrado");
     const blob=await (await fetch(d.data)).blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.target="_blank"; a.rel="noopener"; a.download=d.nome; document.body.appendChild(a); a.click(); a.remove(); },
   async delContrato(id,b){ if(b.dataset.ok!=="1"){ b.dataset.ok="1"; b.textContent="Confirmar exclusão"; return; } const c=Store.get("contratos",id); const cand=Store.all("candidatos").find(x=>x.contratoId===id); if(cand){ delete cand.contratoId; await Store.put("candidatos",cand); } await Store.del("contratos",id); closeModal(); toast("Contrato excluído"); render(); },
@@ -4262,7 +4270,7 @@ function pgMeus(){
         ${pac.id?`<a class="btn btn-line" href="#paciente-${pac.id}">Ficha do paciente</a>`:""}
         ${pac.telResp?`<a class="btn btn-line" target="_blank" rel="noopener" href="${wa(pac.telResp,`Olá! Aqui é ${first(S.nome)}, da Viver Bem.`)}">${ICON.wa}Responsável</a>`:""}</div></section>`; }
   const atalhos=[["#pacientes",ICON.pacientes,"Meus pacientes",meusPacs().length+" paciente(s)"],["#disponiveis",ICON.escala,"Plantões disponíveis",livres.length?livres.length+" aberto(s)":"nenhum agora"],["#rotas",ICON.rotas,"Minhas rotas",Store.all("rotas").filter(r=>r.profId===S.profId).length+" rota(s)"],["#mensagens",ICON.mensagens,"Mensagens",naoLidas?naoLidas+" não lida(s)":"falar com a central"]];
-  return `<a class="btn btn-primary btn-block" href="#minhaagenda" style="font-size:var(--fs-lg);min-height:56px;margin-bottom:12px">Ver minha agenda de plantões</a>`+`<section class="welcome"><div><span class="eyebrow-pill">${esc(pro.funcao||"Profissional")}</span><h1>Olá, ${esc(first(S.nome))}</h1><p class="data-dia">${fmtDayW(t)}</p></div>
+  return bannerInstalar()+`<a class="btn btn-primary btn-block" href="#minhaagenda" style="font-size:var(--fs-lg);min-height:56px;margin-bottom:12px">Ver minha agenda de plantões</a>`+`<section class="welcome"><div><span class="eyebrow-pill">${esc(pro.funcao||"Profissional")}</span><h1>Olá, ${esc(first(S.nome))}</h1><p class="data-dia">${fmtDayW(t)}</p></div>
     <div class="actions">${cfg.whatsapp?`<a class="btn btn-ghost-light" target="_blank" rel="noopener" href="${wa(cfg.whatsapp,`Olá! Aqui é ${S.nome}.`)}">${ICON.wa}Central Viver Bem</a>`:""}</div></section>
   ${card}
   ${avisos.length?`<section class="card"><div class="card-h"><h2>Avisos da administração</h2></div>${avisos.slice(0,3).map(a=>`<div class="aviso"><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><small class="muted">${esc(a.por||"Administração")} · ${fmtDT(a.em)}</small></div>`).join("")}</section>`:""}
