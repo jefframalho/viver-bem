@@ -1154,6 +1154,7 @@ const exigeLocal = (pac, pro) => (pac?.exigeLocal||"sim")!=="nao" && (pro?.exige
 function validaLocal(p, pos){
   const pac=Store.get("pacientes",p.pacId), pro=Store.get("profissionais",p.profId);
   if(!exigeLocal(pac,pro)) return {ok:true};
+  if(!pac) return {ok:false,msg:"Você não está na equipe autorizada deste paciente. Peça à administração para incluí-la."};
   const g=geoOf(pac);
   if(!g) return {ok:false,msg: String(pac?.geo||"").trim() ? "A localização da casa está salva em um formato que o sistema não entende. Peça à administração para refazer com Localizar pelo endereço." : "A localização da casa deste paciente ainda não foi cadastrada. Avise a administração para liberar o registro."};
   if(!pos){ const msg = geoErro===1 ? "O navegador está bloqueando a localização deste site. Clique no cadeado ao lado do endereço, escolha Localização e Permitir, e recarregue a página." : geoErro===2 ? "O aparelho não conseguiu identificar a localização. Ligue a localização (GPS ou Wi-Fi) e tente de novo." : geoErro===3 ? "A localização demorou para responder. Vá para perto de uma janela ou área aberta e tente de novo." : "Não foi possível obter a localização neste aparelho. Se você já permitiu, feche e abra a página de novo, e confira se a localização do sistema está ligada."; return {ok:false,msg}; }
