@@ -1984,7 +1984,7 @@ function formPaciente(id){
   if(!p.rua&&p.endereco) p.rua=p.endereco;
   const bd=modal(id?"Editar paciente":"Novo paciente", PAC_SECTIONS().map(([t,sp])=>`<h3 class="fsec">${t}</h3>${fields(sp,p)}`).join("")
     +`<div class="actions"><button class="btn btn-primary" data-act="savePaciente" data-id="${id||""}">Salvar</button>${id?`<button class="btn btn-danger" data-act="delPaciente" data-id="${id}">Excluir</button>`:""}</div>`,{wide:1});
-  $("#f_geo",bd).closest("label").insertAdjacentHTML("afterend",`<div class="actions" style="grid-column:1/-1"><button type="button" class="btn btn-sm btn-line" data-act="geoEndereco">${ICON.ponto}Localizar pelo endereço</button><button type="button" class="btn btn-sm btn-line" data-act="geoAqui">Estou na casa do paciente</button><a id="geoMapa" class="btn btn-sm btn-line" target="_blank" rel="noopener" hidden>Ver no mapa</a></div>`);
+  $("#f_geo",bd).closest("label").insertAdjacentHTML("afterend",`<div class="actions" style="grid-column:1/-1"><button type="button" class="btn btn-sm btn-line" data-act="geoEndereco">${ICON.ponto}Localizar pelo endereço</button><button type="button" class="btn btn-sm btn-line" data-act="geoAqui">Estou na casa do paciente</button><button type="button" class="btn btn-sm btn-line" data-act="geoMaps">Abrir no Google Maps</button><a id="geoMapa" class="btn btn-sm btn-line" target="_blank" rel="noopener" hidden>Ver no mapa</a></div>`);
   geoLink(bd);
 }
 /* =================== ESCALA =================== */
@@ -3265,12 +3265,16 @@ const ACT = {
     if(!g("cidade")) return showErr(bd,"Preencha o endereço (rua, cidade e estado) antes de localizar.");
     try{ let r=await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q="+encodeURIComponent(q))).json();
       if(!r.length&&g("cep")) r=await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&postalcode="+digits(g("cep")))).json();
-      if(!r.length) return showErr(bd,"Não encontrei esse endereço no mapa. Use \"Estou na casa do paciente\" ou cole a localização do Google Maps.");
+      if(!r.length) return showErr(bd,"Não encontrei esse endereço no mapa. Use \"Abrir no Google Maps\" para copiar a coordenada, ou \"Estou na casa do paciente\".");
       $("#f_geo",bd).value=`${(+r[0].lat).toFixed(6)}, ${(+r[0].lon).toFixed(6)}`; geoLink(bd); toast("Localização encontrada. Confira no mapa."); }
     catch(e){ showErr(bd,"Não foi possível consultar o mapa agora. Tente de novo ou use \"Estou na casa do paciente\"."); } },
   async geoAqui(_,b){ const bd=$(".modal-b"); b.disabled=true; const pos=await getPos(); b.disabled=false;
     if(!pos) return showErr(bd,"Não foi possível obter a localização. Permita o acesso à localização no navegador.");
     $("#f_geo",bd).value=`${pos.lat}, ${pos.lng}`; geoLink(bd); toast(`Localização salva (precisão de ${pos.acc} m)`); },
+  geoMaps(){ const bd=$(".modal-b"), g=k=>($("#f_"+k,bd)?.value||"").trim();
+    const q=[[g("rua"),g("numero")].filter(Boolean).join(", "),g("complemento"),g("bairro"),g("cidade"),g("uf"),g("cep"),"Brasil"].filter(Boolean).join(", ");
+    if(!g("cidade")) return showErr(bd,"Preencha o endereço (rua, cidade e estado) antes de abrir o mapa.");
+    window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q),"_blank","noopener"); },
   async salvarLocal(id){ const p=Store.get("plantoes",id), pac=Store.get("pacientes",p.pacId); pac.geo=`${p.chegada.lat}, ${p.chegada.lng}`; await Store.put("pacientes",pac); closeModal(); toast("Localização da casa salva"); render(); },
   novoCtEscolher(){ const l=Store.all("pacientes").filter(p=>p.status!=="alta");
     modal("Novo contrato de paciente", `<label class="f">Paciente<select id="ctPac">${l.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</select></label><div class="actions"><button class="btn btn-primary" data-act="ctPacGo">Continuar</button></div>`); },
