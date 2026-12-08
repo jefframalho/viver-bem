@@ -1127,7 +1127,13 @@ const ADDR = (pre="", req=true) => [
   {k:pre+"referencia",l:"Ponto de referência",full:1,ph:"Ex.: ao lado da igreja, portão azul"}];
 const montaEnd = (o,pre="") => { const g=k=>(o[pre+k]||"").trim(); return [[g("rua"),g("numero")].filter(Boolean).join(", "),g("complemento"),g("bairro")].filter(Boolean).join(" - "); };
 const endCompleto = o => !o ? "" : [montaEnd(o)||o.endereco, loc(o), o.cep&&"CEP "+o.cep].filter(Boolean).join(", ");
-const geoOf = p => { const m=String(p?.geo||"").match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/); return m?[+m[1],+m[2]]:null; };
+const geoOf = p => {
+  const t=String(p?.geo||"").trim(); if(!t) return null;
+  const c=t.match(/^\s*(-?\d+),(\d+)\s*[,;]\s*(-?\d+),(\d+)\s*$/);   // aceita vírgula decimal: -7,389200, -38,774500
+  const n=c? `${c[1]}.${c[2]} ${c[3]}.${c[4]}` : t.replace(/;/g," ").replace(/,/g," ");
+  const m=n.match(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/);
+  return m?[+m[1],+m[2]]:null;
+};
 function distM(a,b){ const R=6371000, r=x=>x*Math.PI/180; const h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 const fmtDist = d => d<1000 ? Math.round(d)+" m" : (d/1000).toFixed(1).replace(".",",")+" km";
 const hhmm = iso => new Date(iso).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
@@ -1149,7 +1155,7 @@ function validaLocal(p, pos){
   const pac=Store.get("pacientes",p.pacId), pro=Store.get("profissionais",p.profId);
   if(!exigeLocal(pac,pro)) return {ok:true};
   const g=geoOf(pac);
-  if(!g) return {ok:false,msg:"A localização da casa deste paciente ainda não foi cadastrada. Avise a administração para liberar o registro."};
+  if(!g) return {ok:false,msg: String(pac?.geo||"").trim() ? "A localização da casa está salva em um formato que o sistema não entende. Peça à administração para refazer com Localizar pelo endereço." : "A localização da casa deste paciente ainda não foi cadastrada. Avise a administração para liberar o registro."};
   if(!pos){ const msg = geoErro===1 ? "O navegador está bloqueando a localização deste site. Clique no cadeado ao lado do endereço, escolha Localização e Permitir, e recarregue a página." : geoErro===2 ? "O aparelho não conseguiu identificar a localização. Ligue a localização (GPS ou Wi-Fi) e tente de novo." : geoErro===3 ? "A localização demorou para responder. Vá para perto de uma janela ou área aberta e tente de novo." : "Não foi possível obter a localização neste aparelho. Se você já permitiu, feche e abra a página de novo, e confira se a localização do sistema está ligada."; return {ok:false,msg}; }
   if(pos.acc>1000) return {ok:false,msg:`O sinal de GPS está fraco (precisão de ${pos.acc} m). Vá para perto de uma janela ou área aberta e tente de novo.`};
   const d=distM([pos.lat,pos.lng],g), r=raioDe(pac);
