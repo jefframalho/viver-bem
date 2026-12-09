@@ -1471,6 +1471,8 @@ function makeContrato(tipo, d, cfg, id){
   const signer=Store.all("usuarios").find(u=>tipo==="paciente" ? u.role==="paciente" && !!u.pacId && u.pacId===d.refId : !!d.profId && u.role==="prof" && u.profId===d.profId);
   return {id:id||uid("ct-"),tipo,refId:d.refId,signerUid:candidate?.ownerUid||signer?.id||"",titulo,html,dados:d,status:"pendente",assinatura:null,exemplo:!!d.exemplo,criado:new Date().toISOString()};
 }
+/* contrato ainda não assinado usa sempre o modelo atual das Configurações; assinado mantém o texto que foi assinado */
+const htmlDoContrato = c => (c.status==="assinado"||c.exemplo||!c.dados) ? c.html : makeContrato(c.tipo,c.dados,Store.cfg(),c.id).html;
 const contratoLink = c => baseURL()+"#assinar-"+c.id;
 
 /* =================== FORMULÁRIOS =================== */
@@ -2238,7 +2240,7 @@ function pgContratos(){
 }
 function verContrato(id){
   const c=Store.get("contratos",id); if(!c) return;
-  modal(c.titulo, `<div class="contract">${c.html}${c.assinatura?`<hr><p><b>Assinado eletronicamente</b> por ${esc(c.assinatura.nome)}, ${docLabel(c.assinatura.cpf)} ${esc(fmtCPF(c.assinatura.cpf))}, em ${fmtDT(c.assinatura.em)}.<br>Código de verificação: <b>${esc(c.assinatura.hash)}</b></p>`:""}</div>
+  modal(c.titulo, `<div class="contract">${htmlDoContrato(c)}${c.assinatura?`<hr><p><b>Assinado eletronicamente</b> por ${esc(c.assinatura.nome)}, ${docLabel(c.assinatura.cpf)} ${esc(fmtCPF(c.assinatura.cpf))}, em ${fmtDT(c.assinatura.em)}.<br>Código de verificação: <b>${esc(c.assinatura.hash)}</b></p>`:""}</div>
     <div class="actions"><button class="btn btn-line" data-act="bindAccount" data-id="${c.id}" data-v="contratos">Vincular assinante</button>${c.status!=="assinado"?`<button class="btn btn-primary" data-act="copy" data-v="${esc(contratoLink(c))}">${ICON.link}Copiar link de assinatura</button>`:""}${c.status!=="assinado"?`<button class="btn btn-danger" data-act="delContrato" data-id="${c.id}">Excluir</button>`:""}</div>`,{wide:1,nofocus:1});
 }
 
@@ -2983,7 +2985,7 @@ async function pgAssinar(id){
   window._ct=c;
   if(c.status==="assinado") return `<div class="okbox"><h2>Contrato assinado</h2><p>Assinado por ${esc(c.assinatura.nome)} em ${fmtDT(c.assinatura.em)}.</p><p>Código de verificação: <b>${esc(c.assinatura.hash)}</b></p></div><div class="contract">${c.html}</div>`;
   return `<div><h1>Assinatura de contrato</h1><p class="muted" style="margin-top:6px">Leia o contrato até o fim. Para assinar, digite seu nome completo e CPF.</p></div>
-  <div class="contract" tabindex="0">${c.html}</div>
+  <div class="contract" tabindex="0">${htmlDoContrato(c)}</div>
   <form id="fSign" class="card" style="display:flex;flex-direction:column;gap:12px" novalidate>
     ${fields([{k:"sNome",l:"Nome completo",ac:"name"},{k:"sCpf",l:"CPF ou CNPJ",im:"numeric"}])}
     <label class="consent"><input type="checkbox" id="sOk"><span>Li o contrato e concordo com todas as cláusulas. Reconheço esta assinatura eletrônica como válida (MP 2.200-2/2001, art. 10, §2º).</span></label>
@@ -3060,7 +3062,7 @@ function bindPublic(r){
     if(!validDoc(cpf)) return showErr(f,"CPF ou CNPJ inválido.");
     if(!$("#sOk").checked) return showErr(f,"Marque que leu e concorda com o contrato.");
     const em=new Date().toISOString();
-    c.status="assinado"; c.assinatura={uid:Store.auth?.currentUser?.uid||"demo",nome:espNome,cpf,em,hash:await sha(c.id+cpf+em+c.html.length),disp:navigator.userAgent.slice(0,140)};
+    c.html=htmlDoContrato(c); c.status="assinado"; c.assinatura={uid:Store.auth?.currentUser?.uid||"demo",nome:espNome,cpf,em,hash:await sha(c.id+cpf+em+c.html.length),disp:navigator.userAgent.slice(0,140)};
     try{ await Store.put("contratos",c); toast("Contrato assinado"); render(); }catch(err){ showErr(f,"Não foi possível assinar agora. Tente de novo."); } }; }
   if(r==="solicitar"){ const f=$("#fSol"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const spec=solPub==="familia"?SF():SO; const v=readFields(spec,f); const m=missing(spec,v); if(m) return showErr(f,m);
     if(digits(v.tel).length<10) return showErr(f,"Informe o telefone com DDD."); if(!$("#solOk").checked) return showErr(f,"Marque a autorização de contato.");
