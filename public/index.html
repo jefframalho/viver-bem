@@ -2168,7 +2168,10 @@ function pgProfissional(id){
     <section class="card"><h2>Próximos plantões</h2>${prox.length?`<div class="day">${prox.map(x=>shiftRow(x).replace('<span class="t">',`<span class="t"><small>${fmtDay(x.data).slice(0,5)}</small>`)).join("")}</div>`:`<p class="empty">Nenhum plantão agendado.</p>`}</section>
   </div>`;
 }
-function formProf(id){ const p=id?Store.get("profissionais",id):{status:"ativo"}; modal(id?"Editar profissional":"Cadastrar profissional", fields(PRO_SPEC(),p)+`<div class="actions"><button class="btn btn-primary" data-act="saveProf" data-id="${id||""}">Salvar</button></div>`,{wide:1}); }
+function formProf(id){ const p=id?Store.get("profissionais",id):{status:"ativo"};
+  const ct=id?Store.all("contratos").find(c=>c.tipo==="autonomo"&&(c.refId===p.candId||c.dados?.profId===id)):null;
+  const contratoBloco=id?`<hr><h3>Contrato de autônomo</h3>${ct?`<p class="small muted">Situação: <b>${ct.status==="assinado"?"assinado":"pendente de assinatura"}</b>. Os dados da empresa vêm das Configurações.</p><div class="actions"><button class="btn btn-line" data-act="verContrato" data-id="${ct.id}">Ver contrato</button>${ct.status!=="assinado"?`<button class="btn btn-line" data-act="editContratoPro" data-id="${ct.id}">Editar campos</button>`:""}</div>`:`<p class="small muted">Ainda não há contrato para este profissional. Salve o cadastro com CPF antes de gerar.</p><div class="actions"><button class="btn btn-line" data-act="ctProf" data-id="${id}">Gerar contrato de autônomo</button></div>`}`:"";
+  modal(id?"Editar profissional":"Cadastrar profissional", fields(PRO_SPEC(),p)+`<div class="actions"><button class="btn btn-primary" data-act="saveProf" data-id="${id||""}">Salvar</button></div>`+contratoBloco,{wide:1}); }
 
 /* =================== RECRUTAMENTO =================== */
 let recFiltro="ativos";
