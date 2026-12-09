@@ -1458,12 +1458,13 @@ function makeContrato(tipo, d, cfg, id){
   }
   const modelo = (tipo==="autonomo"?E.modeloAutonomo:E.modeloPaciente)||"";
   if(modelo.trim()){
-    const vars={empresa:E.nome||"Viver Bem Atendimento Domiciliar",cnpj:E.cnpj||"__.___.___/____-__",endereco_empresa:E.endereco||"________________",cidade_empresa:E.cidade||"________________",dia_pagamento:E.diaPagamento||"10",data:new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}),
+    const vars={empresa:E.nome||"Viver Bem Atendimento Domiciliar",cnpj:E.cnpj||"__.___.___/____-__",endereco_empresa:E.endereco||"________________",cidade_empresa:E.cidade||"________________",dia_pagamento:d.diaPag||E.diaPagamento||"10",data:new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}),
       nome:d.nome,cpf:fmtCPF(d.cpf),funcao:d.funcao,registro:d.registro,cidade:d.cidade,
       responsavel:d.respNome,cpf_responsavel:fmtCPF(d.respCpf),endereco_responsavel:d.respEnd,paciente:d.pacNome,servicos:d.servicos,valor:d.valor,vencimento:d.venc,materiais:d.materiais};
     const fill=t=>esc(t).replace(/\{\{\s*([a-z_]+)\s*\}\}/g,(m,k)=>vars[k]!=null&&vars[k]!==""?`<b>${esc(vars[k])}</b>`:m);
     const lines=modelo.replace(/\r/g,"").split("\n"); let first=true;
     html = lines.map(l=>{ const t=l.trim(); if(!t) return ""; if(first){ first=false; return `<p><b>${fill(t)}</b></p>`; } return /^(CL[ÁA]USULA|PAR[ÁA]GRAFO)/i.test(t)?`<h4>${fill(t)}</h4>`:`<p>${fill(t)}</p>`; }).join("");
+    if(d.extra&&String(d.extra).trim()) html += String(d.extra).split("\n").filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join("");
     if(!/13\.709/.test(modelo)) html += lgpdHTML(tipo, E, "Anexo – Proteção de dados pessoais (LGPD)");
   }
   const candidate=Store.get("candidatos",d.refId);
@@ -2163,7 +2164,7 @@ function pgProfissional(id){
   <div class="kpis"><div class="kpi"><b>${mesPl.length}</b><span>Plantões realizados no mês</span></div><div class="kpi"><b>${brl(aPagar)}</b><span>A pagar</span></div><div class="kpi"><b>${faltas}</b><span>Faltas registradas</span></div></div>
   <div class="grid2">
     ${(()=>{ const d=p.docs||{}; const n=DOCS.filter(([k])=>d[k]).length; return `<section class="card"><div class="card-h"><h2>Documentos</h2><span class="pill ${n===DOCS.length?"p-ok":"p-warn"}">${n} de ${DOCS.length}</span></div><div class="tablewrap"><table><tbody>${DOCS.map(([k,l])=>`<tr><td>${l}</td><td class="r">${d[k]?`<span class="small muted">${fmtDay(d[k].em.slice(0,10))}</span> <button class="btn btn-sm btn-line" data-act="verDoc" data-id="${p.id}_${k}">Ver</button>`:'<span class="pill p-warn">Falta</span>'}</td><td class="r"><label class="btn btn-sm ${d[k]?"btn-line":"btn-primary"}">${d[k]?"Trocar":"Subir"}<input type="file" class="sr admdoc" data-prof="${p.id}" data-doc="${k}" accept="image/*,.pdf"></label></td></tr>`).join("")}</tbody></table></div></section>`; })()}
-    <section class="card"><h2>Dados</h2><dl class="kv"><dt>WhatsApp</dt><dd>${esc(p.tel)}</dd><dt>E-mail</dt><dd>${esc(p.email||"-")}</dd><dt>CPF/CNPJ</dt><dd>${esc(fmtCPF(p.cpf)||"-")}</dd><dt>Endereço</dt><dd>${esc(endCompleto(p)||"-")}</dd><dt>Atende em</dt><dd>${esc(p.areas||p.cidade||"-")}</dd><dt>Disponibilidade</dt><dd>${esc((p.disp||[]).join(", ")||"-")}</dd><dt>Pix</dt><dd>${esc(p.pix||"-")}</dd><dt>Documentos</dt><dd>${p.candId&&Store.get("candidatos",p.candId)?`<button class="btn btn-sm btn-line" data-act="verDocs" data-id="${p.candId}">Ver documentos</button>`:"Cadastrado sem candidatura"}</dd><dt>Check-in</dt><dd>${(p.exigeLocal||"sim")==="nao"?'<span class="pill p-warn">Liberado fora do endereço</span>':'<span class="pill p-ok">Só no endereço</span>'}</dd><dt>Pagamento</dt><dd>${p.porHora==="sim"?'<span class="pill p-cop">Computado por hora</span>':"Valor cheio do plantão"}</dd><dt>Acesso ao app</dt><dd>${p.acesso?esc(p.acesso):"Ainda não criado"}</dd><dt>Contrato</dt><dd>${ct?`<span class="pill ${ct.status==="assinado"?"p-ok":"p-warn"}">${ct.status==="assinado"?"Assinado":"Pendente"}</span>`:'<button class="btn btn-sm btn-line" data-act="ctProf" data-id="'+id+'">Gerar contrato de autônomo</button>'}</dd></dl></section>
+    <section class="card"><h2>Dados</h2><dl class="kv"><dt>WhatsApp</dt><dd>${esc(p.tel)}</dd><dt>E-mail</dt><dd>${esc(p.email||"-")}</dd><dt>CPF/CNPJ</dt><dd>${esc(fmtCPF(p.cpf)||"-")}</dd><dt>Endereço</dt><dd>${esc(endCompleto(p)||"-")}</dd><dt>Atende em</dt><dd>${esc(p.areas||p.cidade||"-")}</dd><dt>Disponibilidade</dt><dd>${esc((p.disp||[]).join(", ")||"-")}</dd><dt>Pix</dt><dd>${esc(p.pix||"-")}</dd><dt>Documentos</dt><dd>${p.candId&&Store.get("candidatos",p.candId)?`<button class="btn btn-sm btn-line" data-act="verDocs" data-id="${p.candId}">Ver documentos</button>`:"Cadastrado sem candidatura"}</dd><dt>Check-in</dt><dd>${(p.exigeLocal||"sim")==="nao"?'<span class="pill p-warn">Liberado fora do endereço</span>':'<span class="pill p-ok">Só no endereço</span>'}</dd><dt>Pagamento</dt><dd>${p.porHora==="sim"?'<span class="pill p-cop">Computado por hora</span>':"Valor cheio do plantão"}</dd><dt>Acesso ao app</dt><dd>${p.acesso?esc(p.acesso):"Ainda não criado"}</dd><dt>Contrato</dt><dd>${ct?`<span class="pill ${ct.status==="assinado"?"p-ok":"p-warn"}">${ct.status==="assinado"?"Assinado":"Pendente"}</span> ${ct.status!=="assinado"?`<button class="btn btn-sm btn-line" data-act="editContratoPro" data-id="${ct.id}">Editar campos</button>`:""}`:'<button class="btn btn-sm btn-line" data-act="ctProf" data-id="'+id+'">Gerar contrato de autônomo</button>'}</dd></dl></section>
     <section class="card"><h2>Próximos plantões</h2>${prox.length?`<div class="day">${prox.map(x=>shiftRow(x).replace('<span class="t">',`<span class="t"><small>${fmtDay(x.data).slice(0,5)}</small>`)).join("")}</div>`:`<p class="empty">Nenhum plantão agendado.</p>`}</section>
   </div>`;
 }
@@ -3338,6 +3339,19 @@ const ACT = {
   async ativarPro(id){ const c=Store.get("candidatos",id); const p=fichaDoCandidato(c); await Store.put("profissionais",p);
     if(c.ownerUid) await Store.put("usuarios",{id:c.ownerUid,role:"prof",profId:p.id,nome:c.nome,email:c.email});
     toast("Adicionado à equipe"); location.hash="profissional-"+p.id; },
+  editContratoPro(id){ const c=Store.get("contratos",id); if(!c||c.status==="assinado") return toast("Este contrato já foi assinado");
+    const d=c.dados||{}, E=Store.cfg();
+    modal("Campos do contrato · "+(d.nome||""), `<p class="small muted">Nome, CNPJ e endereço da empresa vêm das Configurações. Aqui você ajusta só os dados deste profissional. Depois, ele só precisa assinar.</p>
+      <div class="fgrid"><label class="f">Função<input id="cp_funcao" value="${esc(d.funcao||"")}"></label><label class="f">Registro (conselho)<input id="cp_registro" value="${esc(d.registro||"")}"></label>
+      <label class="f">Cidade<input id="cp_cidade" value="${esc(d.cidade||"")}"></label><label class="f">Endereço do profissional<input id="cp_endereco" value="${esc(d.endereco||"")}"></label>
+      <label class="f">Dia de pagamento<input id="cp_dia" type="number" min="1" max="31" value="${esc(d.diaPag||E.diaPagamento||"")}"></label>
+      <label class="f full">Cláusula adicional (opcional, um parágrafo por linha)<textarea id="cp_extra" rows="4">${esc(d.extra||"")}</textarea></label></div>
+      <div class="actions"><button class="btn btn-primary" data-act="saveContratoPro" data-id="${id}">Salvar contrato</button></div>`); },
+  async saveContratoPro(id){ const bd=$(".modal-b"), c=Store.get("contratos",id); if(!c||c.status==="assinado") return showErr(bd,"Este contrato já foi assinado.");
+    const v=k=>($("#cp_"+k,bd)?.value||"").trim();
+    const d={...c.dados, funcao:v("funcao"), registro:v("registro"), cidade:v("cidade"), endereco:v("endereco"), diaPag:v("dia"), extra:v("extra")};
+    const novo=makeContrato(c.tipo,d,Store.cfg(),c.id);
+    await Store.put("contratos",{...c,dados:d,html:novo.html,titulo:novo.titulo}); closeModal(); toast("Contrato atualizado"); render(); },
   verContrato(id){ verContrato(id); },
   fecharInstalar(){ try{ localStorage.setItem("vb_instalar_fechado","1"); }catch(e){} render(); },
   async contratarContrato(id){ const c=Store.get("contratos",id), cand=Store.get("candidatos",c.refId);
